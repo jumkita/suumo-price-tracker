@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "point_count": 94,
+  "point_count": 95,
   "points": [
     {
       "snapshot_date": "2026-09-06",
@@ -18561,6 +18561,209 @@
         "西東京市 中古マンション": {
           "listing_count": 194,
           "avg_price_man": 5151.3
+        }
+      }
+    },
+    {
+      "snapshot_date": "2026-12-11",
+      "listing_count": 21697,
+      "avg_price_man": 8281.7,
+      "wards": {
+        "千代田区 中古マンション": {
+          "listing_count": 444,
+          "avg_price_man": 21256.1
+        },
+        "中央区 中古マンション": {
+          "listing_count": 1070,
+          "avg_price_man": 10508.7
+        },
+        "港区 中古マンション": {
+          "listing_count": 1089,
+          "avg_price_man": 17632.4
+        },
+        "新宿区 中古マンション": {
+          "listing_count": 1026,
+          "avg_price_man": 8145.0
+        },
+        "文京区 中古マンション": {
+          "listing_count": 885,
+          "avg_price_man": 10770.2
+        },
+        "台東区 中古マンション": {
+          "listing_count": 776,
+          "avg_price_man": 7993.1
+        },
+        "墨田区 中古マンション": {
+          "listing_count": 596,
+          "avg_price_man": 7127.8
+        },
+        "江東区 中古マンション": {
+          "listing_count": 1022,
+          "avg_price_man": 7629.8
+        },
+        "品川区 中古マンション": {
+          "listing_count": 983,
+          "avg_price_man": 9319.7
+        },
+        "目黒区 中古マンション": {
+          "listing_count": 821,
+          "avg_price_man": 11467.3
+        },
+        "大田区 中古マンション": {
+          "listing_count": 880,
+          "avg_price_man": 6157.7
+        },
+        "世田谷区 中古マンション": {
+          "listing_count": 1058,
+          "avg_price_man": 7207.5
+        },
+        "渋谷区 中古マンション": {
+          "listing_count": 1031,
+          "avg_price_man": 13100.4
+        },
+        "中野区 中古マンション": {
+          "listing_count": 558,
+          "avg_price_man": 8626.0
+        },
+        "杉並区 中古マンション": {
+          "listing_count": 790,
+          "avg_price_man": 6814.4
+        },
+        "豊島区 中古マンション": {
+          "listing_count": 796,
+          "avg_price_man": 9221.4
+        },
+        "北区 中古マンション": {
+          "listing_count": 500,
+          "avg_price_man": 6948.4
+        },
+        "荒川区 中古マンション": {
+          "listing_count": 459,
+          "avg_price_man": 6753.6
+        },
+        "板橋区 中古マンション": {
+          "listing_count": 812,
+          "avg_price_man": 5305.8
+        },
+        "練馬区 中古マンション": {
+          "listing_count": 732,
+          "avg_price_man": 5846.2
+        },
+        "足立区 中古マンション": {
+          "listing_count": 812,
+          "avg_price_man": 4946.7
+        },
+        "葛飾区 中古マンション": {
+          "listing_count": 467,
+          "avg_price_man": 4851.4
+        },
+        "江戸川区 中古マンション": {
+          "listing_count": 639,
+          "avg_price_man": 6126.9
+        },
+        "八王子市 中古マンション": {
+          "listing_count": 517,
+          "avg_price_man": 3519.2
+        },
+        "立川市 中古マンション": {
+          "listing_count": 198,
+          "avg_price_man": 4437.5
+        },
+        "武蔵野市 中古マンション": {
+          "listing_count": 205,
+          "avg_price_man": 7536.3
+        },
+        "三鷹市 中古マンション": {
+          "listing_count": 212,
+          "avg_price_man": 6737.0
+        },
+        "青梅市 中古マンション": {
+          "listing_count": 94,
+          "avg_price_man": 1531.9
+        },
+        "府中市 中古マンション": {
+          "listing_count": 267,
+          "avg_price_man": 4933.3
+        },
+        "昭島市 中古マンション": {
+          "listing_count": 91,
+          "avg_price_man": 3293.7
+        },
+        "調布市 中古マンション": {
+          "listing_count": 212,
+          "avg_price_man": 5622.0
+        },
+        "町田市 中古マンション": {
+          "listing_count": 226,
+          "avg_price_man": 4029.5
+        },
+        "小金井市 中古マンション": {
+          "listing_count": 118,
+          "avg_price_man": 5708.6
+        },
+        "小平市 中古マンション": {
+          "listing_count": 99,
+          "avg_price_man": 4093.9
+        },
+        "日野市 中古マンション": {
+          "listing_count": 93,
+          "avg_price_man": 3228.3
+        },
+        "東村山市 中古マンション": {
+          "listing_count": 101,
+          "avg_price_man": 3090.7
+        },
+        "国分寺市 中古マンション": {
+          "listing_count": 117,
+          "avg_price_man": 6423.2
+        },
+        "国立市 中古マンション": {
+          "listing_count": 87,
+          "avg_price_man": 5518.8
+        },
+        "福生市 中古マンション": {
+          "listing_count": 52,
+          "avg_price_man": 2364.6
+        },
+        "狛江市 中古マンション": {
+          "listing_count": 67,
+          "avg_price_man": 4842.3
+        },
+        "東大和市 中古マンション": {
+          "listing_count": 46,
+          "avg_price_man": 2906.3
+        },
+        "清瀬市 中古マンション": {
+          "listing_count": 34,
+          "avg_price_man": 3383.2
+        },
+        "東久留米市 中古マンション": {
+          "listing_count": 44,
+          "avg_price_man": 2713.2
+        },
+        "武蔵村山市 中古マンション": {
+          "listing_count": 3,
+          "avg_price_man": 1880.0
+        },
+        "多摩市 中古マンション": {
+          "listing_count": 223,
+          "avg_price_man": 3888.5
+        },
+        "稲城市 中古マンション": {
+          "listing_count": 120,
+          "avg_price_man": 3824.4
+        },
+        "羽村市 中古マンション": {
+          "listing_count": 31,
+          "avg_price_man": 1688.0
+        },
+        "あきる野市 中古マンション": {
+          "listing_count": 3,
+          "avg_price_man": 2313.3
+        },
+        "西東京市 中古マンション": {
+          "listing_count": 191,
+          "avg_price_man": 5136.5
         }
       }
     }
