@@ -5,7 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.history import build_history, summarize_payload, svg_avg_price_chart, write_history
+from src.history import (
+    build_history,
+    dated_payload_signature,
+    summarize_payload,
+    svg_avg_price_chart,
+    write_history,
+)
 
 
 def _payload(day: str, avg_like_prices: list[int]) -> dict:
@@ -51,3 +57,31 @@ def test_build_and_write_history(tmp_path: Path) -> None:
     assert "polyline" in svg
     assert "2026-09-08" in svg
     assert build_history(tmp_path)["point_count"] == 2
+
+
+def _write_payload(path: Path, day: str, prices: list[int]) -> None:
+    path.write_text(json.dumps(_payload(day, prices), ensure_ascii=False), encoding="utf-8")
+
+
+def test_dated_payload_signature_changes_when_a_day_is_added_or_rewritten(tmp_path: Path) -> None:
+    _write_payload(tmp_path / "daily_prices_2026-09-07.json", "2026-09-07", [1000])
+    (tmp_path / "daily_prices.json").write_text("{}", encoding="utf-8")
+    first = dated_payload_signature(tmp_path)
+    assert [name for name, _size, _mtime in first] == ["daily_prices_2026-09-07.json"]
+    assert dated_payload_signature(tmp_path) == first
+
+    _write_payload(tmp_path / "daily_prices_2026-09-08.json", "2026-09-08", [2000])
+    added = dated_payload_signature(tmp_path)
+    assert [name for name, _size, _mtime in added] == [
+        "daily_prices_2026-09-07.json",
+        "daily_prices_2026-09-08.json",
+    ]
+
+    _write_payload(tmp_path / "daily_prices_2026-09-08.json", "2026-09-08", [2000, 3000])
+    assert dated_payload_signature(tmp_path) != added
+
+
+def test_dated_payload_signature_is_empty_without_dated_snapshots(tmp_path: Path) -> None:
+    (tmp_path / "daily_prices.json").write_text("{}", encoding="utf-8")
+    assert dated_payload_signature(tmp_path) == ()
+    assert dated_payload_signature(tmp_path / "missing") == ()

@@ -50,7 +50,7 @@ from src.diff import (
     price_change_pct,
 )
 from src.drop_context import DropContext, cut_band_label, tenure_band_label
-from src.history import load_daily_payload
+from src.history import dated_payload_signature, load_daily_payload
 from src.listing_display import (
     WALK_FILTERS,
     area_unit_band,
@@ -236,9 +236,19 @@ def load_citywide_changes() -> tuple[CitywideComparison | None, str]:
     return compare_citywide(payload, previous), previous_date
 
 
+@st.cache_resource(max_entries=1, show_spinner="過去の価格履歴を読み込み中です（初回のみ時間がかかります）")
+def load_dated_histories(
+    publish_dir: Path, signature: tuple[tuple[str, int, int], ...]
+) -> PropertyHistories:
+    """`signature` is only the cache key: reading every dated snapshot takes over a minute,
+    so the result is reused until a day is added or rewritten."""
+    return build_property_histories(publish_dir)
+
+
 def load_histories() -> PropertyHistories:
-    if list(PUBLISH_DIR.glob("daily_prices_????-??-??.json")):
-        return build_property_histories(PUBLISH_DIR)
+    signature = dated_payload_signature(PUBLISH_DIR)
+    if signature:
+        return load_dated_histories(PUBLISH_DIR, signature)
     converted = {
         key: [PricePoint(day, price, name, url, "") for day, price, name, url in points]
         for key, points in listing_price_histories().items()

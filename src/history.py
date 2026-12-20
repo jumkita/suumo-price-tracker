@@ -9,6 +9,7 @@ from typing import Any
 from src.dedupe import collapse_payload_duplicates
 
 HISTORY_FILENAME = "price_history.json"
+DATED_PAYLOAD_GLOB = "daily_prices_????-??-??.json"
 
 
 def load_daily_payload(path: Path) -> dict[str, Any] | None:
@@ -47,12 +48,21 @@ def summarize_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 def load_dated_payloads(publish_dir: Path) -> list[dict[str, Any]]:
     payloads: list[dict[str, Any]] = []
-    for path in sorted(publish_dir.glob("daily_prices_????-??-??.json")):
+    for path in sorted(publish_dir.glob(DATED_PAYLOAD_GLOB)):
         payload = load_daily_payload(path)
         if payload is not None and payload.get("snapshot_date"):
             payloads.append(payload)
     payloads.sort(key=lambda item: str(item.get("snapshot_date")))
     return payloads
+
+
+def dated_payload_signature(publish_dir: Path) -> tuple[tuple[str, int, int], ...]:
+    """Name, size, and mtime of each dated snapshot; changes whenever a day is added or rewritten."""
+    signature: list[tuple[str, int, int]] = []
+    for path in sorted(publish_dir.glob(DATED_PAYLOAD_GLOB)):
+        stat = path.stat()
+        signature.append((path.name, stat.st_size, stat.st_mtime_ns))
+    return tuple(signature)
 
 
 def build_history(publish_dir: Path) -> dict[str, Any]:
