@@ -63,6 +63,9 @@ jobs:
           test -f "$HISTORY_FILE"
           test -f "$INSIGHT_JSON"
           test -f "$INSIGHT_MD"
+          test -f data/published/listings_index.json
+          test -f data/published/ward_unit_prices.json
+          test -f data/published/market_trend.json
 
           COUNT="$(python -c "import json; print(json.load(open('$LATEST_FILE', encoding='utf-8'))['listing_count'])")"
           echo "published_listing_count=${COUNT}"
@@ -74,6 +77,10 @@ jobs:
           # Keep every dated snapshot. Never delete previous days.
           git add data/published/daily_prices.json
           git add data/published/daily_prices_*.json
+          git add data/published/listings_index.json
+          git add data/published/listings_index_*.json
+          git add data/published/ward_unit_prices.json
+          git add data/published/market_trend.json
           git add "$HISTORY_FILE"
           git add "$INSIGHT_JSON"
           git add "$INSIGHT_MD"

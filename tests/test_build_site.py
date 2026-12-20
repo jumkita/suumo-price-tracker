@@ -5,8 +5,33 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from scripts.build_site import _filter_options, build_site
+from scripts.build_site import _drop_rows, _filter_options, build_site
 from src.diff import PriceChange
+from src.drop_context import DropContext
+from src.market_comps import MIN_COMPARABLE_COUNT, build_market_comps
+from src.property_history import PropertyHistories
+from src.ward_stats import IndexListing
+
+SNAPSHOT_DATE = "2026-09-08"
+
+
+def _empty_context() -> DropContext:
+    return DropContext(histories=PropertyHistories(), comps=None, snapshot_date=SNAPSHOT_DATE)
+
+
+def _peer(index: int, tsubo_man: float) -> IndexListing:
+    return IndexListing(
+        listing_id=f"nc_{900 + index}",
+        ward="千代田区",
+        name=f"比較物件{index}",
+        price_man=5000,
+        area_sqm=60.0,
+        tsubo_man=tsubo_man,
+        built_year="2010年",
+        walk_minutes=5,
+        layout="2LDK",
+        url=f"https://suumo.jp/ms/chuko/tokyo/sc_chiyoda/nc_{900 + index}/",
+    )
 
 
 def test_build_site_writes_index(tmp_path: Path) -> None:
@@ -117,12 +142,36 @@ def test_build_site_writes_index(tmp_path: Path) -> None:
     assert "値下げ額が大きい物件" not in html
     assert "希望条件" in html
     assert "あなたの注目" in html
+    assert "坪単価マップ" in html
+    assert "坪単価" in html
+    assert "新規掲載" in html
+    assert "掲載終了" in html
+    assert "お気に入り" in html
+    assert "data-watch-id=" in html
+    assert "新着の値下げ" in html
+    assert "値下げと坪単価の推移" in html
+    assert "price-map-svg" in html
     assert "ファミリー目安" in html
     assert "世田谷区" in html
     assert "値下げ率" in html
     assert "data-rate-sort" in html
     assert "△4.0%" in html
     assert "注目: テストマンション" in html
+    assert "掲載日数" in html
+    assert 'data-tenure="2日以上"' in html
+    assert 'data-cuts="1回（初回比-4.0%）"' in html
+    assert "相場比" in html
+    assert 'data-gap-basis="比較できる掲載が少ないため相場比は出していません"' in html
+    assert "エリア別の相場表" in html
+    assert "70m2換算" in html
+    assert "要確認の価格変動（0件）" in html
+    assert "成約価格ではありません" in html
+    assert 'aria-pressed="true"' in html
+    assert 'id="price-map-caption"' in html
+    assert "継続掲載の売出価格指数" in html
+    assert 'class="trend-window" open' in html
+    assert 'data-seismic="新耐震"' in html
+    assert "<th>旧耐震</th>" in html
 
 
 def test_filter_options_sort_price_and_area_numerically() -> None:
@@ -160,11 +209,62 @@ def test_filter_options_sort_price_and_area_numerically() -> None:
         ward_name="港区",
         built_year="2015年",
     )
-    options = _filter_options([expensive, cheap], {}, "2026-09-08")
+    options = _filter_options([expensive, cheap], _empty_context())
     assert options["band"] == ["2000万円〜3000万円", "19億円〜19億1000万円"]
     assert options["old"] == ["2000万円〜3000万円", "20億円〜20億1000万円"]
     assert options["new"] == ["2000万円〜3000万円", "19億円〜19億1000万円"]
     assert options["area"] == ["20〜30m2", "120〜130m2"]
+
+
+def _chiyoda_drop(*, relisted: bool) -> PriceChange:
+    return PriceChange(
+        property_id="fp_0123456789abcdef",
+        name="相場比マンション",
+        old_price_man=5000,
+        new_price_man=4800,
+        delta_man=-200,
+        url="https://suumo.jp/ms/chuko/tokyo/sc_chiyoda/nc_200/",
+        address="東京都千代田区",
+        station="",
+        station_name="半蔵門",
+        walk_minutes=5,
+        area_sqm=60.0,
+        layout="2LDK",
+        floor="3階",
+        ward_name="千代田区",
+        built_year="2010年",
+        relisted=relisted,
+    )
+
+
+def test_drop_rows_compare_with_same_age_band_and_mark_relisting() -> None:
+    peers = [_peer(index, 300.0) for index in range(MIN_COMPARABLE_COUNT)]
+    context = DropContext(
+        histories=PropertyHistories(),
+        comps=build_market_comps(peers, SNAPSHOT_DATE),
+        snapshot_date=SNAPSHOT_DATE,
+    )
+    html = _drop_rows([_chiyoda_drop(relisted=True)], context)
+    # 4800万円 / 60m2 is about 264万円/坪, 12% under the 300万円/坪 median.
+    assert 'data-gap="-12%"' in html
+    assert 'data-gap-filter="相場より10%以上安い"' in html
+    assert "千代田区・築11〜20年の坪単価中央値 300万円/坪（10件）と比較" in html
+    assert 'data-relisted="1"' in html
+    assert "掲載替え" in html
+
+
+def test_drop_rows_skip_market_gap_when_comparables_are_thin() -> None:
+    peers = [_peer(index, 300.0) for index in range(MIN_COMPARABLE_COUNT - 1)]
+    context = DropContext(
+        histories=PropertyHistories(),
+        comps=build_market_comps(peers, SNAPSHOT_DATE),
+        snapshot_date=SNAPSHOT_DATE,
+    )
+    html = _drop_rows([_chiyoda_drop(relisted=False)], context)
+    assert 'data-gap="-"' in html
+    assert "比較できる掲載が少ないため相場比は出していません" in html
+    assert "data-relisted" not in html
+    assert "掲載替え" not in html
 
 
 def test_build_site_lists_new_city_without_price_drop(tmp_path: Path) -> None:
@@ -251,7 +351,7 @@ def test_build_site_lists_new_city_without_price_drop(tmp_path: Path) -> None:
     assert "八王子市 1件" in html
     assert "市部" in html
     assert "新規監視" in html
-    assert "市部マンション" not in html
+    assert "市部マンション" in html
     assert "テストマンション" in html
     assert "値下げ一覧は前日比で下がった物件のみ" in html
     assert "希望条件" in html

@@ -13,6 +13,7 @@
   var HIGHLIGHT_LIMIT = 7;
   var sortKey = "rate";
   var sortDir = -1;
+  var mapWard = "";
   var PRESETS = {
     family: {
       wards: [],
@@ -279,6 +280,31 @@
     return link ? link.getAttribute("href") : "";
   }
 
+  function knownValue(value) {
+    return Boolean(value) && value !== "-";
+  }
+
+  function labelledFact(label, value) {
+    return knownValue(value) ? label + " " + value : "";
+  }
+
+  function builtWithSeismic(row) {
+    var built = rowDisplay(row, "built");
+    var seismic = rowDisplay(row, "seismic");
+    if (!knownValue(built) || (seismic !== "旧耐震" && seismic !== "要確認")) return built;
+    return built + "（" + seismic + "）";
+  }
+
+  function cardFacts(row) {
+    return [
+      labelledFact("掲載", rowDisplay(row, "tenure")),
+      labelledFact("値下げ", rowDisplay(row, "cuts")),
+      labelledFact("相場比", rowDisplay(row, "gap")),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
   function cardHtml(row, extraClass) {
     var href = listingHref(row);
     var rate = dropRate(row);
@@ -289,20 +315,24 @@
     var meta = [
       rowDisplay(row, "ward"),
       rowDisplay(row, "layout"),
-      rowDisplay(row, "built"),
+      builtWithSeismic(row),
       rowDisplay(row, "walk"),
       rowDisplay(row, "area"),
+      rowDisplay(row, "tsubo"),
     ]
-      .filter(function (item) {
-        return item && item !== "-";
-      })
+      .filter(knownValue)
       .join(" · ");
+    var facts = cardFacts(row);
+    var badge =
+      row.getAttribute("data-relisted") === "1" ? ' <span class="badge">掲載替え</span>' : "";
     var deltaText = delta == null ? "" : (delta < 0 ? "-" : "+") + formatMan(Math.abs(delta));
+    var listingId = row.getAttribute("data-id") || "";
     var inner =
       '<p class="pick-meta">' +
       escapeText(meta) +
       "</p><h3>" +
       escapeText(rowDisplay(row, "name")) +
+      badge +
       '</h3><p class="pick-rate">' +
       escapeText(rateText) +
       "</p><p>" +
@@ -310,19 +340,32 @@
       " → " +
       escapeText(formatMan(newPrice)) +
       (deltaText ? "（" + escapeText(deltaText) + "）" : "") +
-      "</p>";
+      "</p>" +
+      (facts
+        ? '<p class="pick-meta" title="' +
+          escapeText(row.getAttribute("data-gap-basis") || "") +
+          '">' +
+          escapeText(facts) +
+          "</p>"
+        : "");
+    var watch =
+      listingId
+        ? '<button type="button" data-watch-id="' + escapeText(listingId) + '">保存</button>'
+        : "";
     if (href) {
       return (
-        '<a class="' +
+        '<div class="' +
         extraClass +
-        '" href="' +
+        '"><a href="' +
         escapeText(href) +
         '" target="_blank" rel="noopener">' +
         inner +
-        "</a>"
+        "</a>" +
+        watch +
+        "</div>"
       );
     }
-    return '<div class="' + extraClass + '">' + inner + "</div>";
+    return '<div class="' + extraClass + '">' + inner + watch + "</div>";
   }
 
   function summarizePrefs(prefs) {
@@ -389,6 +432,7 @@
         ? "値下げがありません。"
         : "条件に合う値下げはありません。エリアや築年を緩めてみてください。";
     }
+    document.dispatchEvent(new CustomEvent("suumo-listings-rendered"));
   }
 
   function renderCards() {
@@ -412,6 +456,7 @@
         return;
       }
       var visible = rowMatchesPrefs(row, prefs);
+      if (mapWard && rowDisplay(row, "ward") !== mapWard) visible = false;
       Array.prototype.forEach.call(inputs, function (input) {
         if (!rowMatchesFilter(row, input)) visible = false;
       });
@@ -421,6 +466,7 @@
     if (countEl) countEl.textContent = String(shown);
     renderHighlights(prefs);
     renderCards();
+    document.dispatchEvent(new CustomEvent("suumo-prefs-changed", { detail: prefs }));
   }
 
   function setSortState(key, dir) {
@@ -541,6 +587,11 @@
       applyFilters();
     });
   }
+
+  document.addEventListener("suumo-map-ward", function (event) {
+    mapWard = (event.detail && event.detail.ward) || "";
+    applyFilters();
+  });
 
   loadSavedPrefs();
   if (sortKeySelect) sortKeySelect.value = "rate";

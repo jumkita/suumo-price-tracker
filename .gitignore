@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 data/prices.db
+data/local_watch.json
 data/logs/
 data/scrape_*.log
 .streamlit/secrets.toml

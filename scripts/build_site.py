@@ -8,6 +8,8 @@ import json
 import logging
 import sys
 import time
+from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -22,9 +24,20 @@ from src.buyer_prefs import (
     MIN_AREA_CHOICES,
     area_pref_choices,
 )
-from src.citywide import CitywideComparison, compare_citywide
+from src.citywide import CitywideComparison, WardListing, compare_citywide
+from src.compact_publish import dated_index_name, write_compact_artifacts
 from src.daily_insight import build_daily_insight, render_insight_html
-from src.diff import DiffResult, PriceChange, drop_rate_pct, format_drop_rate, format_man
+from src.drop_context import DropContext, cut_band_label, tenure_band_label
+from src.history import load_daily_payload
+from src.diff import (
+    SUSPECT_CHANGE_PCT,
+    DiffResult,
+    PriceChange,
+    drop_rate_pct,
+    format_drop_rate,
+    format_man,
+    price_change_pct,
+)
 from src.listing_display import (
     WALK_FILTERS,
     area_unit_band,
@@ -32,22 +45,55 @@ from src.listing_display import (
     format_built_age,
     price_band,
     price_band_start,
+    seismic_code,
     ward_label,
 )
-from src.listing_fields import parse_floor_from_detail_html
+from src.listing_fields import parse_floor_from_detail_html, parse_walk_minutes
+from src.market_comps import (
+    COMPARABLE_BANDS,
+    MIN_COMPARABLE_COUNT,
+    OLD_SEISMIC_BAND,
+    AreaMarketRow,
+    ComparableBasis,
+    MarketComps,
+    build_market_comps,
+    comparable_gap_pct,
+    describe_basis,
+    format_gap_pct,
+    gap_band_label,
+)
+from src.market_trend import (
+    MARKET_TREND_NAME,
+    TREND_WINDOWS,
+    slice_trend_points,
+    trend_window_charts,
+    trend_window_summary,
+)
 from src.property_history import (
-    PricePoint,
+    ListingTenure,
+    PropertyHistories,
     build_property_histories,
+    format_cut_summary,
     format_price_history,
-    history_for_listing,
+    format_tenure,
 )
 from src.scraper.suumo import default_fetch
+from src.tokyo_map import MAP_BASIS_NOTE, MAP_SOURCE_NOTE, render_tokyo_map_svg
 from src.tweet_draft import build_tweet_draft
+from src.unit_price import LOW_SAMPLE_COUNT, format_unit_price, tsubo_unit_price_man
+from src.ward_stats import (
+    LISTINGS_INDEX_NAME,
+    WARD_UNIT_PRICES_NAME,
+    listings_from_index,
+    ward_stats_map,
+)
 from src.wards import CITYWIDE_AREA_LABEL, AreaCoverage, coverage_from_payload
 
 PUBLISH_DIR = ROOT / "data" / "published"
 SITE_DIR = ROOT / "site"
 TABLE_SCRIPT = Path(__file__).with_name("drops_table.js")
+MAP_SCRIPT = Path(__file__).with_name("price_map.js")
+GEOJSON_PATH = ROOT / "data" / "geo" / "tokyo_municipalities.geojson"
 logger = logging.getLogger(__name__)
 
 DROP_COLUMNS: tuple[tuple[str, str, str, str], ...] = (
@@ -60,11 +106,16 @@ DROP_COLUMNS: tuple[tuple[str, str, str, str], ...] = (
     ("new", "新価格", "number", "price"),
     ("delta", "差額", "number", "exact"),
     ("rate", "値下げ率", "number", "exact"),
+    ("tenure", "掲載日数", "number", "exact"),
+    ("cuts", "値下げ回数", "number", "exact"),
     ("station", "最寄り駅", "text", "text"),
     ("walk", "駅徒歩", "number", "walk"),
     ("area", "面積", "number", "area"),
+    ("tsubo", "坪単価", "number", "exact"),
+    ("gap", "相場比", "number", "exact"),
     ("layout", "間取り", "text", "exact"),
     ("built", "築年数", "number", "exact"),
+    ("seismic", "耐震", "text", "exact"),
     ("floor", "階数", "text", "exact"),
     ("url", "リンク", "text", "exact"),
 )
@@ -88,6 +139,31 @@ def _area_text(area: float | None) -> str:
     return f"{area:.2f}m2" if area is not None else "-"
 
 
+def _tsubo_values(price_man: int | None, area_sqm: float | None) -> tuple[str, str, str]:
+    unit = tsubo_unit_price_man(price_man, area_sqm)
+    text = format_unit_price(unit)
+    sort_value = "" if unit is None else f"{unit:.4f}"
+    return text, sort_value, text
+
+
+def _tenure_values(tenure: ListingTenure | None) -> tuple[str, str, str]:
+    if tenure is None:
+        return "-", "", "-"
+    return format_tenure(tenure), str(tenure.observed_days), tenure_band_label(tenure.observed_days)
+
+
+def _cuts_values(tenure: ListingTenure | None) -> tuple[str, str, str]:
+    if tenure is None:
+        return "-", "", "-"
+    return format_cut_summary(tenure), str(tenure.cut_count), cut_band_label(tenure.cut_count)
+
+
+def _gap_values(tsubo_man: float | None, basis: ComparableBasis | None) -> tuple[str, str, str]:
+    pct = comparable_gap_pct(tsubo_man, basis)
+    sort_value = "" if pct is None else f"{pct:.4f}"
+    return format_gap_pct(pct), sort_value, gap_band_label(pct)
+
+
 def enrich_floors(
     drops: list[PriceChange],
     *,
@@ -106,25 +182,7 @@ def enrich_floors(
                 time.sleep(interval_sec)
             except Exception as exc:  # noqa: BLE001
                 logger.warning("floor enrich failed url=%s err=%s", item.url, exc)
-        enriched.append(
-            PriceChange(
-                property_id=item.property_id,
-                name=item.name,
-                old_price_man=item.old_price_man,
-                new_price_man=item.new_price_man,
-                delta_man=item.delta_man,
-                url=item.url,
-                address=item.address,
-                station=item.station,
-                station_name=item.station_name,
-                walk_minutes=item.walk_minutes,
-                area_sqm=item.area_sqm,
-                layout=item.layout,
-                floor=floor,
-                ward_name=item.ward_name,
-                built_year=item.built_year,
-            )
-        )
+        enriched.append(replace(item, floor=floor))
     return enriched
 
 
@@ -163,6 +221,200 @@ def _coverage_group(title: str, rows: list[AreaCoverage]) -> str:
     )
 
 
+ExtraColumn = tuple[str, Callable[[WardListing], str]]
+
+
+def _listing_table(
+    rows: list[WardListing],
+    empty_text: str,
+    extra: ExtraColumn | None = None,
+) -> str:
+    if not rows:
+        return f'<p class="empty-note">{_escape(empty_text)}</p>'
+    extra_head = f"<th>{_escape(extra[0])}</th>" if extra else ""
+    body = []
+    for item in rows:
+        listing = item.listing
+        walk = listing.walk_minutes
+        if walk is None:
+            walk = parse_walk_minutes(listing.station)
+        tsubo = format_unit_price(
+            tsubo_unit_price_man(listing.price_man, listing.area_sqm)
+        )
+        extra_cell = f"<td>{_escape(extra[1](item))}</td>" if extra else ""
+        body.append(
+            "<tr>"
+            f"<td>{_escape(listing.name)}</td>"
+            f"<td>{_escape(ward_label(item.ward_name))}</td>"
+            f"<td>{_escape(format_man(listing.price_man))}</td>"
+            f"<td>{_escape(_area_text(listing.area_sqm))}</td>"
+            f"<td>{_escape(tsubo)}</td>"
+            f"{extra_cell}"
+            f"<td>{_escape(listing.layout or '-')}</td>"
+            f"<td>{_escape(_walk_text(walk))}</td>"
+            f"<td><a href='{_escape(listing.url)}' target='_blank' rel='noopener'>SUUMO</a></td>"
+            "</tr>"
+        )
+    return (
+        '<div class="table-wrap"><table class="simple-table">'
+        "<thead><tr><th>物件名</th><th>行政区</th><th>価格</th><th>面積</th>"
+        f"<th>坪単価</th>{extra_head}<th>間取り</th><th>駅徒歩</th><th>リンク</th></tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
+def _new_listing_gap(context: DropContext) -> ExtraColumn:
+    def gap_text(item: WardListing) -> str:
+        listing = item.listing
+        return format_gap_pct(
+            context.gap_pct(item.ward_name, listing.built_year, listing.price_man, listing.area_sqm)
+        )
+
+    return ("相場比", gap_text)
+
+
+def _removed_listing_tenure(histories: PropertyHistories, previous_date: str) -> ExtraColumn:
+    def tenure_text(item: WardListing) -> str:
+        listing = item.listing
+        return format_tenure(
+            histories.tenure_for_listing(
+                listing.url,
+                listing.property_id,
+                ward_name=item.ward_name,
+                snapshot_date=previous_date,
+            )
+        )
+
+    return ("掲載日数", tenure_text)
+
+
+def _suspect_table(changes: list[PriceChange]) -> str:
+    if not changes:
+        return '<p class="empty-note">要確認の価格変動はありません。</p>'
+    body = []
+    for item in changes:
+        pct = price_change_pct(item.old_price_man, item.new_price_man)
+        body.append(
+            "<tr>"
+            f"<td>{_escape(item.name)}</td>"
+            f"<td>{_escape(ward_label(item.ward_name))}</td>"
+            f"<td>{_escape(format_man(item.old_price_man))}</td>"
+            f"<td>{_escape(format_man(item.new_price_man))}</td>"
+            f"<td>{_escape('-' if pct is None else f'{pct:+.0f}%')}</td>"
+            f"<td><a href='{_escape(item.url)}' target='_blank' rel='noopener'>SUUMO</a></td>"
+            "</tr>"
+        )
+    return (
+        '<div class="table-wrap"><table class="simple-table">'
+        "<thead><tr><th>物件名</th><th>行政区</th><th>前日</th><th>今日</th>"
+        "<th>変動</th><th>リンク</th></tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
+def _trend_block(trend: dict | None) -> str:
+    points = list((trend or {}).get("points") or [])
+    if not points:
+        return '<p class="empty-note">推移を出せる日次データがまだありません。</p>'
+    blocks = []
+    for index, days in enumerate(TREND_WINDOWS):
+        sliced = slice_trend_points(points, days)
+        charts = "".join(
+            f'<h4 class="chart-title">{_escape(spec.title)}</h4>{svg}'
+            for spec, svg in trend_window_charts(sliced)
+        )
+        blocks.append(
+            f'<details class="trend-window"{" open" if index == 0 else ""}>'
+            f"<summary>直近{days}日</summary>"
+            f'<p class="trend-summary">{_escape(trend_window_summary(sliced))}</p>'
+            f"{charts}</details>"
+        )
+    return "".join(blocks)
+
+
+def _band_cell(row: AreaMarketRow, label: str) -> str:
+    band = row.band(label)
+    if band is None or band.median_man is None:
+        return "<td>-</td>"
+    marker = "*" if band.count < LOW_SAMPLE_COUNT else ""
+    return f"<td>{band.median_man:.0f}{marker}<small>{band.count}件</small></td>"
+
+
+def _area_table(rows: list[AreaMarketRow]) -> str:
+    if not rows:
+        return '<p class="empty-note">集計できる掲載がありません。</p>'
+    band_heads = "".join(f"<th>{_escape(label)}</th>" for label in COMPARABLE_BANDS)
+    body = []
+    for row in rows:
+        note = '<small class="low-sample">参考値</small>' if row.low_sample else ""
+        spread = (
+            "-"
+            if row.p25_man is None or row.p75_man is None
+            else f"{row.p25_man:.0f}〜{row.p75_man:.0f}"
+        )
+        body.append(
+            "<tr>"
+            f"<td>{_escape(row.ward)}{note}</td>"
+            f"<td>{row.count}</td>"
+            f"<td><strong>{_escape(format_unit_price(row.median_man))}</strong></td>"
+            f"<td>{_escape(spread)}</td>"
+            f"<td>{_escape(format_man(row.standard_unit_man))}</td>"
+            + "".join(_band_cell(row, label) for label in COMPARABLE_BANDS)
+            + "</tr>"
+        )
+    return (
+        '<div class="table-wrap"><table class="simple-table area-table">'
+        "<thead><tr><th>エリア</th><th>件数</th><th>坪単価 中央値</th>"
+        "<th>中央50%（万円/坪）</th><th>70m2換算</th>"
+        f"{band_heads}</tr></thead>"
+        f"<tbody>{''.join(body)}</tbody></table></div>"
+    )
+
+
+def _market_section(comps: MarketComps | None) -> str:
+    rows = list(comps.rows.values()) if comps is not None else []
+    wards = [row for row in rows if row.kind == "ward"]
+    cities = [row for row in rows if row.kind != "ward"]
+    return f"""
+    <section class="card" id="market-section">
+      <h2>エリア別の相場表</h2>
+      <p class="sub">掲載中の売出価格から出した坪単価の中央値です（成約価格ではありません）。中央50%は安い方から25%〜75%の幅で、70m2換算は中央値×70m2です。築年帯の＊は{LOW_SAMPLE_COUNT}件未満の参考値です。{OLD_SEISMIC_BAND}（1981年5月以前の竣工）は相場が大きく違うため別枠にし、築31年以上には含めていません。値下げ一覧の「相場比」は、同じ区・同じ築年帯の中央値（{MIN_COMPARABLE_COUNT}件未満なら区全体）と比べています。駅距離・階数・向きは考慮していません。</p>
+      <details class="fold-inner" open>
+        <summary>23区（{len(wards)}区）</summary>
+        {_area_table(wards)}
+      </details>
+      <details class="fold-inner">
+        <summary>市部（{len(cities)}市）</summary>
+        {_area_table(cities)}
+      </details>
+    </section>
+    """
+
+
+def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
+    stats = ward_stats_map(ward_prices or {})
+    ward_svg = render_tokyo_map_svg(stats, kind="ward", metric="mean")
+    return f"""
+    <section class="card" id="price-map" data-snapshot-date="{_attr(snapshot_date)}"
+      data-low-sample="{LOW_SAMPLE_COUNT}" data-suspect-pct="{SUSPECT_CHANGE_PCT:.0f}">
+      <h2>坪単価マップ</h2>
+      <p class="sub">掲載中の中古マンションの坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると値下げ一覧を絞ります。</p>
+      <div class="map-toolbar" role="group" aria-label="地図の表示切り替え">
+        <button type="button" data-map-kind="ward" class="is-active" aria-pressed="true">23区</button>
+        <button type="button" data-map-kind="city" aria-pressed="false">市部</button>
+        <button type="button" data-map-metric="mean" class="is-active" aria-pressed="true">平均</button>
+        <button type="button" data-map-metric="median" aria-pressed="false">中央値</button>
+        <button type="button" id="map-clear-ward">エリア絞り込み解除</button>
+      </div>
+      <p class="map-caption" id="price-map-caption">23区・平均坪単価（万円/坪）／ 希望条件なし</p>
+      <div id="price-map-svg">{ward_svg}</div>
+      <p class="sub" id="price-map-detail">地図の数字は万円/坪です。タップすると中央値と件数も出ます。</p>
+      <p class="sub">{_escape(MAP_BASIS_NOTE)}</p>
+      <p class="sub">{_escape(MAP_SOURCE_NOTE)}</p>
+    </section>
+    """
+
+
 def _coverage_section(current: dict) -> str:
     rows = coverage_from_payload(current)
     wards = [item for item in rows if item.kind == "ward"]
@@ -198,11 +450,14 @@ def _sort_bar() -> str:
 
 def _row_values(
     item: PriceChange,
-    histories: dict[str, list[PricePoint]],
-    snapshot_date: str,
+    context: DropContext,
 ) -> dict[str, tuple[str, str, str]]:
-    points = history_for_listing(histories, item.url, item.property_id)
+    snapshot_date = context.snapshot_date
+    points = context.histories.for_listing(item.url, item.property_id)
     history_text = format_price_history(points)
+    tenure = context.tenure(item)
+    tsubo = tsubo_unit_price_man(item.new_price_man, item.area_sqm)
+    seismic = seismic_code(item.built_year) or "-"
     age = built_age_years(item.built_year, snapshot_date)
     built_text = format_built_age(item.built_year, snapshot_date)
     ward = ward_label(item.ward_name)
@@ -239,6 +494,8 @@ def _row_values(
             "" if rate is None else f"{rate:.4f}",
             rate_text,
         ),
+        "tenure": _tenure_values(tenure),
+        "cuts": _cuts_values(tenure),
         "station": (
             item.station_name or "-",
             item.station_name or "-",
@@ -254,6 +511,9 @@ def _row_values(
             str(item.area_sqm if item.area_sqm is not None else ""),
             area_unit_band(item.area_sqm),
         ),
+        "tsubo": _tsubo_values(item.new_price_man, item.area_sqm),
+        "gap": _gap_values(tsubo, context.basis(item.ward_name, item.built_year)),
+        "seismic": (seismic, seismic, seismic),
         "layout": (item.layout or "-", item.layout or "-", item.layout or "-"),
         "built": (built_text, str(age if age is not None else ""), built_text),
         "floor": (item.floor or "-", item.floor or "-", item.floor or "-"),
@@ -270,14 +530,13 @@ def _as_float(raw: str) -> float | None:
 
 def _filter_options(
     drops: list[PriceChange],
-    histories: dict[str, list[PricePoint]],
-    snapshot_date: str,
+    context: DropContext,
 ) -> dict[str, list[str]]:
     collected: dict[str, dict[str, float | None]] = {
         key: {} for key, _label, _typ, _mode in DROP_COLUMNS
     }
     for item in drops:
-        values = _row_values(item, histories, snapshot_date)
+        values = _row_values(item, context)
         for key, (_text, sort_value, filter_value) in values.items():
             if not filter_value:
                 continue
@@ -341,17 +600,28 @@ def _filter_row(options: dict[str, list[str]]) -> str:
     return '<tr class="filters">' + "".join(cells) + "</tr>"
 
 
-def _drop_rows(
-    drops: list[PriceChange],
-    histories: dict[str, list[PricePoint]],
-    snapshot_date: str,
-) -> str:
+def _name_cell(item: PriceChange, listing_id: str) -> str:
+    badge = (
+        '<span class="badge" title="仲介替えなどでSUUMOのURLが変わった同一物件です">掲載替え</span> '
+        if item.relisted
+        else ""
+    )
+    return (
+        f"<td>{_escape(item.name)} {badge}"
+        f"<button type='button' data-watch-id='{_attr(listing_id)}'>保存</button></td>"
+    )
+
+
+def _drop_rows(drops: list[PriceChange], context: DropContext) -> str:
     if not drops:
         return f"<tr><td colspan='{len(DROP_COLUMNS)}'>値下げはありません</td></tr>"
     rows = []
     for item in drops:
-        values = _row_values(item, histories, snapshot_date)
-        attrs = []
+        values = _row_values(item, context)
+        listing_id = context.histories.unit_id(item.url, item.property_id)
+        attrs = [f'data-id="{_attr(listing_id)}"']
+        if item.relisted:
+            attrs.append('data-relisted="1"')
         cells = []
         for key, _label, _col_type, _mode in DROP_COLUMNS:
             text, sort_value, filter_value = values[key]
@@ -360,11 +630,17 @@ def _drop_rows(
                 attrs.append(f'data-{key}-sort="{_attr(sort_value)}"')
             if filter_value != text:
                 attrs.append(f'data-{key}-filter="{_attr(filter_value)}"')
-            if key == "url":
+            if key == "name":
+                cells.append(_name_cell(item, listing_id))
+            elif key == "url":
                 cells.append(
                     f"<td><a href='{_escape(item.url)}' target='_blank' rel='noopener'>"
                     f"{_escape(text)}</a></td>"
                 )
+            elif key == "gap":
+                basis_text = describe_basis(context.basis(item.ward_name, item.built_year))
+                attrs.append(f'data-gap-basis="{_attr(basis_text)}"')
+                cells.append(f"<td title='{_attr(basis_text)}'>{_escape(text)}</td>")
             else:
                 cells.append(f"<td>{_escape(text)}</td>")
         rows.append("<tr " + " ".join(attrs) + ">" + "".join(cells) + "</tr>")
@@ -733,6 +1009,55 @@ def _page_css() -> str:
       padding: 1rem;
     }
     .drop-cards { display: grid; gap: 0.7rem; margin-bottom: 0.8rem; }
+    .map-toolbar { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.7rem 0; }
+    .map-toolbar button, .listing-card button, .pick button, #watch-list button, #drops-table button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .price-map-svg { width: 100%; height: auto; display: block; }
+    .price-map-area { cursor: pointer; }
+    .price-map-area.is-selected path { stroke: #b42318; stroke-width: 2; }
+    .price-map-label { font-size: 9px; fill: #1c1a17; pointer-events: none; }
+    .price-map-value { font-size: 10px; font-weight: 700; }
+    .map-toolbar button.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .map-caption { margin: 0 0 0.35rem; font-size: 0.86rem; font-weight: 700; }
+    .badge {
+      display: inline-block;
+      border: 1px solid #c9b48f;
+      background: #f6f1e8;
+      color: #6b5532;
+      border-radius: 999px;
+      padding: 0 0.45rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    .fold-inner { margin-top: 0.7rem; }
+    .fold-inner > summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; }
+    .area-table { min-width: 860px; }
+    .area-table td small { display: block; color: var(--muted); font-size: 0.7rem; }
+    .trend-window { margin-top: 0.6rem; }
+    .trend-window > summary { cursor: pointer; font-weight: 700; }
+    .trend-summary { margin: 0.4rem 0; font-size: 0.86rem; }
+    .chart-title { margin: 0.8rem 0 0.2rem; font-size: 0.86rem; }
+    .visit-banner {
+      background: #fff4e8;
+      border: 1px solid #e4c7a4;
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      margin: 0 0 0.9rem;
+    }
+    .simple-table { min-width: 720px; }
+    #watch-list { display: grid; gap: 0.7rem; }
     @media (min-width: 720px) {
       .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .area-lists { grid-template-columns: 1fr 1fr; }
@@ -755,19 +1080,36 @@ def render_html(
     current: dict,
     previous: dict | None,
     drops: list[PriceChange],
-    histories: dict[str, list[PricePoint]],
+    histories: PropertyHistories,
     comparison: CitywideComparison | None = None,
+    ward_prices: dict | None = None,
+    trend: dict | None = None,
+    comps: MarketComps | None = None,
 ) -> str:
     snapshot_date = current.get("snapshot_date", "-")
     generated_at = current.get("generated_at", "-")
     listing_count = current.get("listing_count", 0)
     config_count = current.get("config_count", 0)
     day = str(snapshot_date)
-    filter_row = _filter_row(_filter_options(drops, histories, day))
-    drop_rows = _drop_rows(drops, histories, day)
+    context = DropContext(histories=histories, comps=comps, snapshot_date=day)
+    filter_row = _filter_row(_filter_options(drops, context))
+    drop_rows = _drop_rows(drops, context)
     insight = build_daily_insight(current, previous, comparison)
     insight_html = render_insight_html(insight)
     coverage_html = _coverage_section(current)
+    map_html = _map_section(ward_prices, day)
+    market_html = _market_section(comps)
+    trend_html = _trend_block(trend)
+    new_rows = comparison.new_listings if comparison is not None else []
+    removed_rows = comparison.removed_listings if comparison is not None else []
+    suspect_rows = comparison.suspect_changes if comparison is not None else []
+    relisted_count = comparison.relisted_count if comparison is not None else 0
+    previous_date = str((previous or {}).get("snapshot_date") or day)
+    relisted_note = (
+        f"仲介替えなどでURLだけ変わった同一物件（{relisted_count}件）は含めていません。"
+        if relisted_count
+        else ""
+    )
 
     summary_diff = DiffResult(
         price_drops=drops,
@@ -778,6 +1120,7 @@ def render_html(
     )
     draft = build_tweet_draft(CITYWIDE_AREA_LABEL, summary_diff)
     table_js = TABLE_SCRIPT.read_text(encoding="utf-8")
+    map_js = MAP_SCRIPT.read_text(encoding="utf-8")
     css = _page_css()
     prefs = _prefs_panel()
 
@@ -808,6 +1151,12 @@ def render_html(
         <div><span class="label">更新日</span><strong>{_escape(snapshot_date)}</strong></div>
       </div>
     </section>
+    <section class="visit-banner" id="visit-banner" hidden>
+      <strong>新着の値下げ</strong>
+      <p id="visit-banner-text"></p>
+    </section>
+    {map_html}
+    {market_html}
     {prefs}
     <section class="card" id="my-picks">
       <h2>あなたの注目</h2>
@@ -816,14 +1165,25 @@ def render_html(
       <p class="empty-note" id="my-picks-empty" hidden>条件に合う値下げはありません。エリアや築年を緩めてみてください。</p>
     </section>
     {insight_html}
+    <section class="card" id="trend-section">
+      <h2>値下げと坪単価の推移</h2>
+      <p class="sub">売出価格指数は、前日と同じ物件どうしの価格変化だけをつないだ指数です。掲載の入れ替わりや監視エリアの追加では動きません。坪単価中央値は掲載中の物件全体なので、入れ替わりでも動きます。</p>
+      {trend_html}
+    </section>
+    <section class="card" id="watch-section">
+      <h2>お気に入り</h2>
+      <p class="sub">値下げ一覧の「保存」で追加します。この端末に保存します。仲介替えでURLが変わっても同じ物件として追います。</p>
+      <div id="watch-list"></div>
+      <p class="empty-note" id="watch-empty">保存した物件はまだありません。</p>
+    </section>
     {coverage_html}
     <details class="card fold">
       <summary>X投稿下書き（23区+市部まとめて）</summary>
       <pre class="draft">{_escape(draft)}</pre>
     </details>
-    <section class="card">
+    <section class="card" id="drops-section">
       <h2>値下げ一覧</h2>
-      <p class="sub">希望条件をかけた件数: <span id="drops-visible-count">{len(drops)}</span> / {len(drops)}件。スマホはカード、広い画面は表です。</p>
+      <p class="sub">希望条件をかけた件数: <span id="drops-visible-count">{len(drops)}</span> / {len(drops)}件。スマホはカード、広い画面は表です。掲載日数はこのツールが掲載を確認した日数で、「以上」は監視開始時点ですでに掲載されていた物件です。値下げ回数は確認できた回数です。耐震は竣工年月からの目安で、1981年5月以前の竣工は旧耐震、1981年6月〜1983年3月の竣工は建築確認日を見ないと判断できないため要確認としています。住宅ローン控除やフラット35の可否に関わるため、購入前に建築確認日を確認してください。</p>
       {_sort_bar()}
       <div class="drop-cards" id="drop-cards"></div>
       <div class="table-wrap desktop-table"><table id="drops-table">
@@ -836,6 +1196,21 @@ def render_html(
         </tbody>
       </table></div>
     </section>
+    <details class="card fold" id="new-section">
+      <summary>新規掲載（{len(new_rows)}件）</summary>
+      <p class="sub">前日には無く、今日新しく出た掲載です。{_escape(relisted_note)}相場比は同じ区・築年帯の坪単価中央値との差です。</p>
+      {_listing_table(new_rows, "新規掲載はありません。", _new_listing_gap(context))}
+    </details>
+    <details class="card fold" id="removed-section">
+      <summary>掲載終了（{len(removed_rows)}件）</summary>
+      <p class="sub">前日にはあり、今日は見当たらない掲載です。成約とは限りません。{_escape(relisted_note)}</p>
+      {_listing_table(removed_rows, "掲載終了はありません。", _removed_listing_tenure(histories, previous_date))}
+    </details>
+    <details class="card fold" id="suspect-section">
+      <summary>要確認の価格変動（{len(suspect_rows)}件）</summary>
+      <p class="sub">1日で±{SUSPECT_CHANGE_PCT:.0f}%以上動いた価格です。桁の入力ミスなどの可能性が高いため、値下げ一覧と集計から外しています。実際の値下げかはSUUMOで確認してください。</p>
+      {_suspect_table(suspect_rows)}
+    </details>
   </main>
   <footer>
     データは GitHub Actions が日次更新します。<br/>
@@ -843,6 +1218,9 @@ def render_html(
   </footer>
   <script>
 {table_js}
+  </script>
+  <script>
+{map_js}
   </script>
 </body>
 </html>
@@ -855,7 +1233,7 @@ def build_site(
     *,
     enrich_floor: bool = True,
 ) -> Path:
-    latest = _load(publish_dir / "daily_prices.json")
+    latest = load_daily_payload(publish_dir / "daily_prices.json")
     if latest is None:
         raise RuntimeError("daily_prices.json not found; export first")
 
@@ -863,7 +1241,7 @@ def build_site(
     previous = None
     if snapshot_date:
         prev_day = (date.fromisoformat(snapshot_date) - timedelta(days=1)).isoformat()
-        previous = _load(publish_dir / f"daily_prices_{prev_day}.json")
+        previous = load_daily_payload(publish_dir / f"daily_prices_{prev_day}.json")
 
     histories = build_property_histories(publish_dir)
     comparison = compare_citywide(latest, previous)
@@ -871,10 +1249,25 @@ def build_site(
     if enrich_floor:
         drops = enrich_floors(drops)
 
+    write_compact_artifacts(publish_dir)
+    ward_prices = _load(publish_dir / WARD_UNIT_PRICES_NAME)
+    trend = _load(publish_dir / MARKET_TREND_NAME)
+    listings_index = _load(publish_dir / LISTINGS_INDEX_NAME) or {}
+    comps = build_market_comps(listings_from_index(listings_index), str(snapshot_date or ""))
+
     site_dir.mkdir(parents=True, exist_ok=True)
     index = site_dir / "index.html"
     index.write_text(
-        render_html(latest, previous, drops, histories, comparison),
+        render_html(
+            latest,
+            previous,
+            drops,
+            histories,
+            comparison,
+            ward_prices=ward_prices,
+            trend=trend,
+            comps=comps,
+        ),
         encoding="utf-8",
     )
 
@@ -887,6 +1280,25 @@ def build_site(
     if previous is not None:
         (data_dir / f"daily_prices_{previous['snapshot_date']}.json").write_text(
             json.dumps(previous, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    for name in (
+        LISTINGS_INDEX_NAME,
+        WARD_UNIT_PRICES_NAME,
+        MARKET_TREND_NAME,
+        dated_index_name(str(latest.get("snapshot_date") or "")),
+    ):
+        source = publish_dir / name
+        if source.exists():
+            (data_dir / name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    for dated_index in sorted(publish_dir.glob("listings_index_????-??-??.json")):
+        (data_dir / dated_index.name).write_text(
+            dated_index.read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+    if GEOJSON_PATH.exists():
+        (data_dir / "tokyo_municipalities.geojson").write_text(
+            GEOJSON_PATH.read_text(encoding="utf-8"),
             encoding="utf-8",
         )
     return index

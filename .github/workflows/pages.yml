@@ -6,8 +6,10 @@ on:
     branches: [main]
     paths:
       - "data/published/**"
+      - "data/geo/**"
       - "scripts/build_site.py"
       - "scripts/drops_table.js"
+      - "scripts/price_map.js"
       - "src/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
