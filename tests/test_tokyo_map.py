@@ -1,0 +1,59 @@
+"""Tokyo SVG choropleth tests."""
+
+from __future__ import annotations
+
+from src.tokyo_map import load_tokyo_geojson, map_value_text, render_tokyo_map_svg
+from src.ward_stats import ward_stats_map
+
+
+def test_geojson_covers_wards_and_cities() -> None:
+    collection = load_tokyo_geojson()
+    names = {
+        str((feature.get("properties") or {}).get("name") or "")
+        for feature in collection.get("features") or []
+    }
+    assert "千代田区" in names
+    assert "八王子市" in names
+    assert "奥多摩町" in names
+    assert "大島町" not in names
+
+
+def test_ward_map_svg_contains_mean_labels() -> None:
+    stats = ward_stats_map(
+        {
+            "wards": [
+                {
+                    "ward": "千代田区",
+                    "mean_man": 1018.3,
+                    "median_man": 911.1,
+                    "priced_count": 461,
+                }
+            ]
+        }
+    )
+    svg = render_tokyo_map_svg(stats, kind="ward", metric="mean")
+    assert "price-map-svg" in svg
+    assert 'data-ward="千代田区"' in svg
+    assert "1018" in svg
+    assert "平均坪単価（万円/坪）" in svg
+    assert 'font-size="10"' in svg
+    assert 'paint-order="stroke"' in svg
+    city_svg = render_tokyo_map_svg(stats, kind="city", metric="median")
+    assert 'data-ward="八王子市"' in city_svg
+    assert 'data-ward="奥多摩町"' in city_svg
+    assert "中央値坪単価（万円/坪）" in city_svg
+
+
+def test_low_sample_areas_are_marked() -> None:
+    stats = ward_stats_map(
+        {
+            "wards": [
+                {"ward": "武蔵村山市", "mean_man": 90.4, "median_man": 90.4, "priced_count": 2},
+                {"ward": "八王子市", "mean_man": 155.0, "median_man": 143.0, "priced_count": 490},
+            ]
+        }
+    )
+    svg = render_tokyo_map_svg(stats, kind="city", metric="mean")
+    assert ">90*<" in svg
+    assert ">155<" in svg
+    assert map_value_text(None, 0) == "-"
