@@ -121,6 +121,28 @@ def test_new_city_watch_is_explained_in_caveat() -> None:
     assert "市部1市（1件）" in markdown
 
 
+def test_relisting_and_typos_are_explained_not_counted() -> None:
+    relisted_before = {**_listing(3, 5000), "property_id": "fp_same"}
+    relisted_after = {
+        **relisted_before,
+        "url": "https://suumo.jp/ms/chuko/tokyo/sc_chiyoda/nc_99/",
+    }
+    previous = _payload("2026-09-07", [275000, 6000])
+    previous["configs"][0]["listings"].append(relisted_before)
+    current = _payload("2026-09-08", [27500, 5800])
+    current["configs"][0]["listings"].append(relisted_after)
+    insight = build_daily_insight(current, previous)
+    assert insight.drop_count == 1
+    assert insight.suspect_count == 1
+    assert insight.relisted_count == 1
+    assert insight.new_count == 0
+    assert insight.removed_count == 0
+    markdown = format_insight_markdown(insight)
+    assert "掲載替え" in markdown
+    assert "入力ミスの可能性" in markdown
+    assert "入力ミスの可能性" in render_insight_html(insight)
+
+
 def test_highlights_prefer_drop_rate_over_amount() -> None:
     previous = _payload("2026-09-07", [20000, 3000])
     current = _payload("2026-09-08", [18000, 2400])

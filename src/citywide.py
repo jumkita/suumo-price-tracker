@@ -7,10 +7,15 @@ from statistics import mean
 from typing import Any
 
 from src.db import ListingRow
-from src.diff import PriceChange, compare_listings
+from src.diff import PriceChange, compare_listings, is_suspect_change, match_listings
 from src.listing_display import ward_label
 from src.listing_fields import parse_walk_minutes
-from src.scraper.suumo import listing_key
+
+
+@dataclass(frozen=True)
+class WardListing:
+    ward_name: str
+    listing: ListingRow
 
 
 def listing_from_dict(item: dict[str, Any]) -> ListingRow:
@@ -57,6 +62,8 @@ class WardTotals:
 class CitywideComparison:
     drops: list[PriceChange] = field(default_factory=list)
     rises: list[PriceChange] = field(default_factory=list)
+    new_listings: list[WardListing] = field(default_factory=list)
+    removed_listings: list[WardListing] = field(default_factory=list)
     new_count: int = 0
     removed_count: int = 0
     unchanged_count: int = 0
@@ -69,6 +76,8 @@ class CitywideComparison:
     matched_avg_old: float | None = None
     matched_avg_new: float | None = None
     removed_avg_man: float | None = None
+    suspect_changes: list[PriceChange] = field(default_factory=list)
+    relisted_count: int = 0
 
 
 def _rows(block: dict[str, Any]) -> list[ListingRow]:
@@ -105,8 +114,13 @@ def compare_citywide(
     }
     drops: list[PriceChange] = []
     rises: list[PriceChange] = []
+    suspects: list[PriceChange] = []
+    new_listings: list[WardListing] = []
+    removed_listings: list[WardListing] = []
     wards: list[WardTotals] = []
     unchanged = 0
+    matched_total = 0
+    relisted = 0
     new_count = 0
     removed_count = 0
     matched_old: list[int] = []
@@ -123,10 +137,20 @@ def compare_citywide(
         diff = compare_listings(previous_rows, current_rows, ward_name=ward_name)
         drops.extend(diff.price_drops)
         rises.extend(diff.price_rises)
+        suspects.extend(diff.suspect_changes)
+        relisted += diff.relisted_count
+        new_listings.extend(
+            WardListing(ward_name=ward_name, listing=item) for item in diff.new_listings
+        )
+        removed_listings.extend(
+            WardListing(ward_name=ward_name, listing=item)
+            for item in diff.removed_listings
+        )
         unchanged += diff.unchanged_count
         new_count += len(diff.new_listings)
         removed_count += len(diff.removed_listings)
-        matched = diff.unchanged_count + len(diff.price_drops) + len(diff.price_rises)
+        matched = diff.matched_count
+        matched_total += matched
         wards.append(
             WardTotals(
                 ward=ward_label(ward_name),
@@ -161,13 +185,18 @@ def compare_citywide(
             item.name,
         )
     )
+    suspects.sort(key=lambda item: (ward_label(item.ward_name), item.name))
+    new_listings.sort(key=lambda item: (ward_label(item.ward_name), item.listing.name))
+    removed_listings.sort(key=lambda item: (ward_label(item.ward_name), item.listing.name))
     return CitywideComparison(
         drops=drops,
         rises=rises,
+        new_listings=new_listings,
+        removed_listings=removed_listings,
         new_count=new_count,
         removed_count=removed_count,
         unchanged_count=unchanged,
-        matched_count=unchanged + len(drops) + len(rises),
+        matched_count=matched_total,
         wards=wards,
         prev_listing_count=int(previous.get("listing_count") or 0),
         cur_listing_count=int(current.get("listing_count") or 0),
@@ -176,6 +205,8 @@ def compare_citywide(
         matched_avg_old=_mean(matched_old),
         matched_avg_new=_mean(matched_new),
         removed_avg_man=_mean(removed_prices),
+        suspect_changes=suspects,
+        relisted_count=relisted,
     )
 
 
@@ -186,17 +217,17 @@ def _collect_price_pairs(
     matched_new: list[int],
     removed_prices: list[int],
 ) -> None:
-    prev_by_key = {listing_key(item.url, item.property_id): item for item in previous_rows}
-    curr_by_key = {listing_key(item.url, item.property_id): item for item in current_rows}
-    for key, prev in prev_by_key.items():
-        curr = curr_by_key.get(key)
-        if curr is None:
-            if prev.price_man is not None:
-                removed_prices.append(prev.price_man)
+    matched = match_listings(previous_rows, current_rows)
+    for prev, curr, _relisted in matched.pairs:
+        if prev.price_man is None or curr.price_man is None:
             continue
-        if prev.price_man is not None and curr.price_man is not None:
-            matched_old.append(prev.price_man)
-            matched_new.append(curr.price_man)
+        if is_suspect_change(prev.price_man, curr.price_man):
+            continue
+        matched_old.append(prev.price_man)
+        matched_new.append(curr.price_man)
+    removed_prices.extend(
+        item.price_man for item in matched.removed_listings if item.price_man is not None
+    )
 
 
 def citywide_price_drops(

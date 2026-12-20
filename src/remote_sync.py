@@ -20,6 +20,7 @@ from src.db import (
     init_db,
     upsert_snapshot,
 )
+from src.dedupe import collapse_payload_duplicates
 
 DEFAULT_REMOTE_JSON_URL = (
     "https://raw.githubusercontent.com/jumkita/suumo-price-tracker/main/"
@@ -96,6 +97,7 @@ def _listings_from_payload(config_block: dict[str, Any]) -> list[ListingRow]:
 
 def import_payload(payload: dict[str, Any], db_path: Path | None = None) -> SyncResult:
     init_db(db_path)
+    payload = collapse_payload_duplicates(payload)
     snapshot_date = str(payload.get("snapshot_date") or "")
     if not snapshot_date:
         raise ValueError("payload missing snapshot_date")

@@ -7,6 +7,7 @@ from src.listing_display import (
     format_built_age,
     price_band,
     price_band_start,
+    seismic_code,
     walk_matches,
     ward_label,
 )
@@ -45,6 +46,22 @@ def test_walk_matches_thresholds() -> None:
     assert walk_matches(19, "gte20") is False
     assert walk_matches(None, "lte10") is False
     assert walk_matches(8, "unknown") is False
+
+
+def test_seismic_code_uses_completion_month_boundaries() -> None:
+    assert seismic_code("1981年5月") == "旧耐震"
+    assert seismic_code("1981年6月") == "要確認"
+    assert seismic_code("1983年3月") == "要確認"
+    assert seismic_code("1983年4月") == "新耐震"
+
+
+def test_seismic_code_without_month_stays_conservative() -> None:
+    assert seismic_code("1980年") == "旧耐震"
+    assert seismic_code("1981年") == "要確認"
+    assert seismic_code("1983年") == "要確認"
+    assert seismic_code("1984年") == "新耐震"
+    assert seismic_code("") is None
+    assert seismic_code("築年不明") is None
 
 
 def test_format_built_age_uses_snapshot_year() -> None:

@@ -7,6 +7,13 @@ from typing import Literal, Never, get_args
 
 WARD_SUFFIX = " 中古マンション"
 BUILT_YEAR_PATTERN = re.compile(r"(1[89]\d{2}|20\d{2})")
+BUILT_YEAR_MONTH_PATTERN = re.compile(r"(1[89]\d{2}|20\d{2})\s*年\s*(\d{1,2})\s*月")
+SeismicCode = Literal["旧耐震", "要確認", "新耐震"]
+# Permits issued from 1981-06-01 follow the new seismic code. SUUMO shows the completion
+# month, which trails the permit by up to about two years, so completions from 1981-06
+# through 1983-03 cannot be classified from the listing alone.
+OLD_CODE_LAST_COMPLETION = (1981, 5)
+NEW_CODE_FIRST_COMPLETION = (1983, 4)
 
 PRICE_UNIT_MAN = 1000
 AREA_UNIT_SQM = 10
@@ -92,6 +99,24 @@ def parse_built_year(built_year: str) -> int | None:
     if match is None:
         return None
     return int(match.group(1))
+
+
+def seismic_code(built_year: str) -> SeismicCode | None:
+    """Seismic code estimated from the completion year/month; None when unparseable."""
+    match = BUILT_YEAR_MONTH_PATTERN.search(built_year or "")
+    if match is not None:
+        year, month = int(match.group(1)), int(match.group(2))
+        earliest = latest = (year, month)
+    else:
+        year_only = parse_built_year(built_year)
+        if year_only is None:
+            return None
+        earliest, latest = (year_only, 1), (year_only, 12)
+    if latest <= OLD_CODE_LAST_COMPLETION:
+        return "旧耐震"
+    if earliest >= NEW_CODE_FIRST_COMPLETION:
+        return "新耐震"
+    return "要確認"
 
 
 def built_age_years(built_year: str, snapshot_date: str) -> int | None:

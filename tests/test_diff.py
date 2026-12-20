@@ -10,6 +10,7 @@ from src.diff import (
     format_drop_rate,
     format_highlight_change,
     format_man,
+    is_suspect_change,
     select_highlight_drops,
 )
 
@@ -98,6 +99,54 @@ def test_compare_listings_unchanged() -> None:
     diff = compare_listings(previous, current)
     assert diff.unchanged_count == 1
     assert diff.drop_count == 0
+
+
+def _agency_listing(nc_id: str, fingerprint: str, price: int) -> ListingRow:
+    return ListingRow(
+        property_id=fingerprint,
+        name="テストマンション",
+        address="東京都千代田区",
+        price_man=price,
+        area_sqm=60.0,
+        layout="2LDK",
+        built_year="2010年1月",
+        station="半蔵門",
+        url=f"https://suumo.jp/ms/chuko/tokyo/sc_chiyoda/nc_{nc_id}/",
+    )
+
+
+def test_compare_listings_follows_fingerprint_when_agency_id_changes() -> None:
+    previous = [_agency_listing("100", "fp_same", 5000), _agency_listing("101", "fp_gone", 6000)]
+    current = [_agency_listing("200", "fp_same", 4800), _agency_listing("300", "fp_new", 7000)]
+    diff = compare_listings(previous, current)
+    assert diff.drop_count == 1
+    assert diff.price_drops[0].relisted is True
+    assert diff.relisted_count == 1
+    assert [item.property_id for item in diff.new_listings] == ["fp_new"]
+    assert [item.property_id for item in diff.removed_listings] == ["fp_gone"]
+
+
+def test_compare_listings_relisting_at_same_price_is_not_new_or_removed() -> None:
+    diff = compare_listings(
+        [_agency_listing("100", "fp_same", 5000)],
+        [_agency_listing("200", "fp_same", 5000)],
+    )
+    assert diff.unchanged_count == 1
+    assert diff.new_count == 0
+    assert diff.removed_count == 0
+    assert diff.relisted_count == 1
+
+
+def test_compare_listings_separates_suspect_jumps_from_drops() -> None:
+    previous = [_listing("1", "桁違い", 275000), _listing("2", "通常", 5000)]
+    current = [_listing("1", "桁違い", 27500), _listing("2", "通常", 4800)]
+    diff = compare_listings(previous, current)
+    assert [item.property_id for item in diff.price_drops] == ["2"]
+    assert [item.property_id for item in diff.suspect_changes] == ["1"]
+    assert diff.matched_count == 2
+    assert is_suspect_change(5000, 3500) is True
+    assert is_suspect_change(5000, 3600) is False
+    assert is_suspect_change(None, 3600) is False
 
 
 def test_format_man() -> None:

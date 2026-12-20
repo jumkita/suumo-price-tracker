@@ -6,7 +6,16 @@ import json
 from pathlib import Path
 from typing import Any
 
+from src.dedupe import collapse_payload_duplicates
+
 HISTORY_FILENAME = "price_history.json"
+
+
+def load_daily_payload(path: Path) -> dict[str, Any] | None:
+    """Read one published snapshot with duplicates collapsed by the current rule."""
+    if not path.exists():
+        return None
+    return collapse_payload_duplicates(json.loads(path.read_text(encoding="utf-8")))
 
 
 def summarize_payload(payload: dict[str, Any]) -> dict[str, Any]:
@@ -39,8 +48,8 @@ def summarize_payload(payload: dict[str, Any]) -> dict[str, Any]:
 def load_dated_payloads(publish_dir: Path) -> list[dict[str, Any]]:
     payloads: list[dict[str, Any]] = []
     for path in sorted(publish_dir.glob("daily_prices_????-??-??.json")):
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if payload.get("snapshot_date"):
+        payload = load_daily_payload(path)
+        if payload is not None and payload.get("snapshot_date"):
             payloads.append(payload)
     payloads.sort(key=lambda item: str(item.get("snapshot_date")))
     return payloads

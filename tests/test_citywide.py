@@ -61,3 +61,43 @@ def test_compare_citywide_includes_new_city_as_new_listings() -> None:
     assert hachioji.drop_count == 0
     assert hachioji.matched == 0
     assert comparison.new_count == 2
+    assert len(comparison.new_listings) == 2
+    assert {item.listing.property_id for item in comparison.new_listings} == {"c1", "c2"}
+    assert comparison.removed_listings == []
+
+
+def test_compare_citywide_counts_relisting_and_keeps_typos_out_of_averages() -> None:
+    previous = {
+        "listing_count": 2,
+        "configs": [
+            {
+                "name": "港区 中古マンション",
+                "listings": [
+                    _listing("fp_a", "仲介替え", 6000, "sc_minato/nc_10"),
+                    _listing("fp_b", "桁違い", 275000, "sc_minato/nc_11"),
+                ],
+            }
+        ],
+    }
+    current = {
+        "listing_count": 2,
+        "configs": [
+            {
+                "name": "港区 中古マンション",
+                "listings": [
+                    _listing("fp_a", "仲介替え", 5800, "sc_minato/nc_20"),
+                    _listing("fp_b", "桁違い", 27500, "sc_minato/nc_11"),
+                ],
+            }
+        ],
+    }
+    comparison = compare_citywide(current, previous)
+    assert comparison is not None
+    assert comparison.relisted_count == 1
+    assert comparison.new_count == 0
+    assert comparison.removed_count == 0
+    assert [item.name for item in comparison.drops] == ["仲介替え"]
+    assert [item.name for item in comparison.suspect_changes] == ["桁違い"]
+    assert comparison.matched_count == 2
+    assert comparison.matched_avg_old == 6000
+    assert comparison.matched_avg_new == 5800

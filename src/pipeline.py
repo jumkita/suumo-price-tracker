@@ -65,12 +65,13 @@ def load_diff_for_config(
     if current_meta is None:
         return config, None, None, None
 
-    current = get_listings_for_snapshot(current_meta.id, db_path=db_path)
+    current = collapse_to_cheapest(get_listings_for_snapshot(current_meta.id, db_path=db_path))
     current_avg = average_price(current)
     if previous_meta is None:
         return config, None, current_avg, None
 
-    previous = get_listings_for_snapshot(previous_meta.id, db_path=db_path)
+    # Older snapshots were stored under earlier dedupe rules; collapse them the same way.
+    previous = collapse_to_cheapest(get_listings_for_snapshot(previous_meta.id, db_path=db_path))
     diff = compare_listings(previous, current)
     return config, diff, current_avg, average_price(previous)
 

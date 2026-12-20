@@ -12,12 +12,14 @@ from typing import Any, Literal, Never
 
 from src.citywide import CitywideComparison, compare_citywide
 from src.diff import (
+    SUSPECT_CHANGE_PCT,
     PriceChange,
     drop_rate_pct,
     format_drop_highlight_text,
     format_man,
     select_highlight_drops,
 )
+from src.history import load_daily_payload
 from src.listing_display import ward_label
 from src.wards import classify_tokyo_area
 
@@ -96,6 +98,8 @@ class DailyInsight:
     inventory_cur: int
     removed_count: int
     new_count: int
+    relisted_count: int
+    suspect_count: int
     citywide_avg_prev: float | None
     citywide_avg_cur: float | None
     matched_avg_old: float | None
@@ -126,10 +130,7 @@ def previous_payload(publish_dir: Path, snapshot_date: str) -> dict[str, Any] | 
         prev_day = (date.fromisoformat(snapshot_date) - timedelta(days=1)).isoformat()
     except ValueError:
         return None
-    path = publish_dir / f"daily_prices_{prev_day}.json"
-    if not path.exists():
-        return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    return load_daily_payload(publish_dir / f"daily_prices_{prev_day}.json")
 
 
 def write_insight_files(
@@ -170,6 +171,8 @@ def insight_to_dict(insight: DailyInsight) -> dict[str, Any]:
         "inventory_cur": insight.inventory_cur,
         "removed_count": insight.removed_count,
         "new_count": insight.new_count,
+        "relisted_count": insight.relisted_count,
+        "suspect_count": insight.suspect_count,
         "citywide_avg_prev": insight.citywide_avg_prev,
         "citywide_avg_cur": insight.citywide_avg_cur,
         "matched_avg_old": insight.matched_avg_old,
@@ -207,6 +210,8 @@ def _first_day_insight(snapshot_date: str, current: dict[str, Any]) -> DailyInsi
         inventory_cur=int(current.get("listing_count") or 0),
         removed_count=0,
         new_count=0,
+        relisted_count=0,
+        suspect_count=0,
         citywide_avg_prev=None,
         citywide_avg_cur=None,
         matched_avg_old=None,
@@ -271,6 +276,8 @@ def _from_comparison(
         inventory_cur=comparison.cur_listing_count,
         removed_count=comparison.removed_count,
         new_count=comparison.new_count,
+        relisted_count=comparison.relisted_count,
+        suspect_count=len(comparison.suspect_changes),
         citywide_avg_prev=comparison.prev_avg_man,
         citywide_avg_cur=comparison.cur_avg_man,
         matched_avg_old=comparison.matched_avg_old,
@@ -558,6 +565,9 @@ def format_insight_markdown(insight: DailyInsight) -> str:
         f"- 掲載件数: {insight.inventory_prev} → {insight.inventory_cur}"
         f"（離脱 {insight.removed_count} / 新規 {insight.new_count}）"
     )
+    quality_note = data_quality_note(insight)
+    if quality_note:
+        lines.append(f"- {quality_note}")
     if insight.drop_size_buckets:
         lines.extend(["", "## 下げ幅の分布", ""])
         for bucket in insight.drop_size_buckets:
@@ -590,6 +600,21 @@ def format_insight_markdown(insight: DailyInsight) -> str:
     return "\n".join(lines)
 
 
+def data_quality_note(insight: DailyInsight) -> str:
+    parts: list[str] = []
+    if insight.relisted_count:
+        parts.append(
+            f"掲載替え（仲介替えなどでURLだけ変わった同一物件）{insight.relisted_count}件は"
+            "新規・離脱に数えていません。"
+        )
+    if insight.suspect_count:
+        parts.append(
+            f"1日で±{SUSPECT_CHANGE_PCT:.0f}%以上動いた{insight.suspect_count}件は"
+            "入力ミスの可能性が高いため、値下げの集計から外しています。"
+        )
+    return "".join(parts)
+
+
 def render_insight_html(insight: DailyInsight) -> str:
     metrics = [
         ("値下げ件数", str(insight.drop_count)),
@@ -612,6 +637,10 @@ def render_insight_html(insight: DailyInsight) -> str:
     rates = _html_rate_bars(insight.ward_rates)
     yen = _html_yen_list(insight.ward_yen)
     largest = _html_largest(insight.largest_drops)
+    quality_note = data_quality_note(insight)
+    quality_html = (
+        f'<p class="insight-note">{html.escape(quality_note)}</p>' if quality_note else ""
+    )
     return (
         '<section class="card insight">'
         "<h2>今日の読み取り</h2>"
@@ -621,6 +650,7 @@ def render_insight_html(insight: DailyInsight) -> str:
         f"<p>{html.escape(insight.lead)}</p>"
         f'<div class="metrics">{metric_html}</div>'
         f'<p class="insight-note">{html.escape(insight.caveat)}</p>'
+        f"{quality_html}"
         f"{buckets}{rates}{yen}{largest}"
         "<h3>いま言えること</h3>"
         f"<p>{html.escape(insight.can_say)}</p>"
