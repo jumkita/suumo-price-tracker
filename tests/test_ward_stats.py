@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from src.buyer_prefs import BuyerPrefs
 from src.ward_stats import (
+    aggregate_town_unit_prices,
     build_listings_index,
     build_ward_unit_prices,
     filter_listings_by_prefs,
@@ -25,7 +26,7 @@ def _listing(
     return {
         "property_id": property_id,
         "name": f"物件{property_id}",
-        "address": "東京都",
+        "address": "東京都千代田区岩本町２",
         "price_man": price,
         "area_sqm": area,
         "layout": layout,
@@ -91,3 +92,17 @@ def test_prefs_filter_changes_ward_unit_prices() -> None:
     chiyoda = next(row for row in summary["wards"] if row["ward"] == "千代田区")
     assert hachioji["priced_count"] == 0
     assert chiyoda["priced_count"] == 2
+
+
+def test_listings_index_keeps_town_and_aggregates_within_ward() -> None:
+    payload = _payload()
+    payload["configs"][0]["listings"][1]["address"] = "東京都千代田区一番町"
+    index = build_listings_index(payload)
+    towns = {row["listing_id"]: row["town"] for row in index["listings"]}
+    assert towns["nc_1"] == "岩本町二丁目"
+    assert towns["nc_2"] == "一番町"
+    rows = aggregate_town_unit_prices(listings_from_index(index), "千代田区")
+    by_town = {row["town"]: row for row in rows}
+    assert by_town["岩本町二丁目"]["priced_count"] == 1
+    assert by_town["一番町"]["median_man"] is not None
+    assert by_town["岩本町二丁目"]["median_man"] < by_town["一番町"]["median_man"]

@@ -86,6 +86,7 @@ from src.market_trend import (
     trend_window_charts,
     trend_window_summary,
 )
+from src.new_condo import NEW_CONDO_PRICES_NAME, new_condo_ward_map
 from src.property_history import (
     PricePoint,
     PropertyHistories,
@@ -96,7 +97,19 @@ from src.property_history import (
     format_tenure,
 )
 from src.remote_sync import resolve_remote_json_url, sync_from_remote
-from src.tokyo_map import MAP_BASIS_NOTE, MAP_SOURCE_NOTE, render_tokyo_map_svg
+from src.transaction_prices import (
+    TRANSACTION_PRICES_NAME,
+    TRANSACTION_SOURCE_NOTE,
+    transaction_ward_map,
+)
+from src.tokyo_map import (
+    MAP_BASIS_NOTE,
+    MAP_SOURCE_NOTE,
+    TOWN_MAP_SOURCE_NOTE,
+    render_tokyo_map_svg,
+    render_town_map_svg,
+)
+from src.town_address import load_town_geojson, town_key, town_names
 from src.unit_price import format_unit_price, tsubo_unit_price_man
 from src.ward_stats import (
     LISTINGS_INDEX_NAME,
@@ -107,9 +120,11 @@ from src.ward_stats import (
     citywide_unit_price_summary,
     filter_listings_by_prefs,
     listings_from_index,
+    aggregate_town_unit_prices,
+    town_stats_map,
     ward_stats_map,
 )
-from src.wards import classify_tokyo_area
+from src.wards import area_code_for, classify_tokyo_area
 from src.watch_events import drops_since_last_visit
 
 PUBLISH_DIR = ROOT / "data" / "published"
@@ -254,6 +269,13 @@ def load_histories() -> PropertyHistories:
         for key, points in listing_price_histories().items()
     }
     return PropertyHistories.from_listing_keys(converted)
+
+
+def load_published_json(name: str) -> dict | None:
+    path = PUBLISH_DIR / name
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_listings_index(payload: dict | None) -> dict | None:
@@ -437,7 +459,65 @@ def render_price_map(
             f"中央値 {format_unit_price(selected.get('median_man'))} ／ "
             f"{selected.get('priced_count') or 0}件"
         )
-    return map_ward
+    town_rows = aggregate_town_unit_prices(
+        filter_listings_by_prefs(index_listings, prefs, snapshot_date),
+        map_ward,
+    )
+    code = area_code_for(map_ward)
+    if code and town_rows:
+        try:
+            town_svg = render_town_map_svg(
+                town_stats_map(town_rows),
+                load_town_geojson(code),
+                metric="median" if map_metric == "中央値" else "mean",
+            )
+            st.markdown(town_svg, unsafe_allow_html=True)
+            st.caption(TOWN_MAP_SOURCE_NOTE)
+        except (OSError, RuntimeError, json.JSONDecodeError):
+            st.caption("町丁目の境界を読み込めませんでした。")
+        st.dataframe(
+            pd.DataFrame(
+                [
+                    {
+                        "町丁目": row["town"],
+                        "中央値": row["median_man"],
+                        "平均": row["mean_man"],
+                        "件数": row["priced_count"],
+                    }
+                    for row in town_rows
+                ]
+            ),
+            hide_index=True,
+        )
+        transactions = load_published_json(TRANSACTION_PRICES_NAME)
+        district_rows = [
+            row
+            for row in (transactions or {}).get("districts") or []
+            if row.get("ward") == map_ward
+        ]
+        if district_rows:
+            st.caption(
+                f"{TRANSACTION_SOURCE_NOTE}。{map_ward}の地区別取引価格です。"
+                "地区名は町単位で、売出の町丁目とは一致しないことがあります。"
+            )
+            st.dataframe(
+                pd.DataFrame(
+                    [
+                        {
+                            "地区": row.get("district"),
+                            "取引中央値": row.get("median_man"),
+                            "件数": row.get("count"),
+                        }
+                        for row in district_rows
+                    ]
+                ),
+                hide_index=True,
+            )
+    town_options = [ALL_LABEL] + [str(row["town"]) for row in town_rows]
+    map_town = st.selectbox("値下げ一覧の町丁目", town_options, key=f"map_town_{map_ward}")
+    if map_town == ALL_LABEL:
+        return map_ward
+    return f"{map_ward}\t{map_town}"
 
 
 def area_market_frame(rows: list[AreaMarketRow]) -> pd.DataFrame:
@@ -456,6 +536,49 @@ def area_market_frame(rows: list[AreaMarketRow]) -> pd.DataFrame:
             record[label] = format_band_stat(row.band(label))
         records.append(record)
     return pd.DataFrame(records)
+
+
+def render_price_compare(ward_summary: dict | None) -> None:
+    st.subheader("売出と取引の坪単価")
+    st.caption(
+        "中古と新築の売出中央値、国交省の取引価格中央値です。単位は万円/坪です。"
+        "新築と中古は混ぜていません。取引価格はアンケートに基づく成約に近い数字です。"
+    )
+    new_condo = load_published_json(NEW_CONDO_PRICES_NAME)
+    transactions = load_published_json(TRANSACTION_PRICES_NAME)
+    if new_condo:
+        st.caption(
+            f"新築は価格が1つに決まる住戸・タイプだけです。取得日 {new_condo.get('snapshot_date') or '-'}、"
+            f"{new_condo.get('priced_count') or 0}件。価格未定と価格帯は除いています。"
+        )
+    else:
+        st.caption("新築マンションの売出はまだ取得していません。")
+    if transactions:
+        st.caption(
+            f"{TRANSACTION_SOURCE_NOTE}。"
+            f"{transactions.get('period_from') or ''}〜{transactions.get('period_to') or ''}の"
+            "中古マンション等・不動産取引価格情報です。"
+            "成約価格情報とは重複しうるため、取引価格情報だけを使っています。公表価格は有効数字2桁です。"
+        )
+    else:
+        st.caption("取引価格データはまだありません。")
+    used = ward_stats_map(ward_summary or {})
+    new_wards = new_condo_ward_map(new_condo)
+    trade = transaction_ward_map(transactions)
+    rows = []
+    for ward in sorted(set(used) | set(new_wards) | set(trade)):
+        if not ward:
+            continue
+        rows.append(
+            {
+                "エリア": ward,
+                "中古売出": (used.get(ward) or {}).get("median_man"),
+                "新築売出": (new_wards.get(ward) or {}).get("median_man"),
+                "取引価格": (trade.get(ward) or {}).get("median_man"),
+                "取引件数": (trade.get(ward) or {}).get("count") or 0,
+            }
+        )
+    st.dataframe(pd.DataFrame(rows), hide_index=True)
 
 
 def render_market_table(comps: MarketComps) -> None:
@@ -959,10 +1082,32 @@ def render_dashboard() -> None:
     render_visit_banner(listings_index, watch_state, snapshot_date, prefs)
 
     map_ward = render_price_map(payload, index_listings, prefs, snapshot_date)
+    map_town = ""
+    if "\t" in map_ward:
+        map_ward, map_town = map_ward.split("\t", 1)
     if map_ward:
         matched_drops = [item for item in matched_drops if ward_label(item.ward_name) == map_ward]
+    if map_town:
+        matched_drops = [
+            item
+            for item in matched_drops
+            if town_key(item.address, set(town_names(area_code_for(item.ward_name)))) == map_town
+        ]
     if context.comps is not None:
         render_market_table(context.comps)
+    if payload is not None:
+        render_price_compare(build_ward_unit_prices(payload, prefs))
+    else:
+        render_price_compare(
+            {
+                "wards": [
+                    row.to_dict()
+                    for row in aggregate_ward_unit_prices(
+                        filter_listings_by_prefs(index_listings, prefs, snapshot_date)
+                    )
+                ]
+            }
+        )
     render_highlights(highlights, bool(drops), context)
     render_coverage(citywide.unit_counts)
     render_insight()

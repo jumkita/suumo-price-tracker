@@ -9,13 +9,14 @@ from src.buyer_prefs import BuyerPrefs, layout_matches
 from src.listing_display import built_age_years, ward_label
 from src.listing_fields import parse_walk_minutes
 from src.scraper.suumo import listing_key
+from src.town_address import town_key, town_names
 from src.unit_price import (
     mean_or_none,
     median_or_none,
     round_unit_price,
     tsubo_unit_price_man,
 )
-from src.wards import TOKYO_23_WARDS, TOKYO_CITIES, classify_tokyo_area
+from src.wards import TOKYO_23_WARDS, TOKYO_CITIES, area_code_for, classify_tokyo_area
 
 LISTINGS_INDEX_NAME = "listings_index.json"
 WARD_UNIT_PRICES_NAME = "ward_unit_prices.json"
@@ -45,6 +46,7 @@ class IndexListing:
     walk_minutes: int | None
     layout: str
     url: str
+    town: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -98,9 +100,14 @@ def index_listing_from_dict(
     tsubo_man = _as_float(item.get("tsubo_man"))
     if tsubo_man is None:
         tsubo_man = round_unit_price(tsubo_unit_price_man(price_man, area_sqm))
+    ward = ward_label(ward_name or str(item.get("ward") or ""))
+    town = str(item.get("town") or "")
+    if not town:
+        names = set(town_names(area_code_for(ward)))
+        town = town_key(str(item.get("address") or ""), names)
     return IndexListing(
         listing_id=listing_id or listing_key(url, property_id),
-        ward=ward_label(ward_name or str(item.get("ward") or "")),
+        ward=ward,
         name=str(item.get("name") or ""),
         price_man=price_man,
         area_sqm=area_sqm,
@@ -109,6 +116,7 @@ def index_listing_from_dict(
         walk_minutes=walk_minutes,
         layout=str(item.get("layout") or ""),
         url=url,
+        town=town,
     )
 
 
@@ -270,6 +278,45 @@ def build_ward_unit_prices(
         "median_man": citywide["median_man"],
         "wards": [row.to_dict() for row in wards],
     }
+
+
+def aggregate_town_unit_prices(
+    listings: list[IndexListing],
+    ward: str,
+) -> list[dict[str, Any]]:
+    """Mean and median asking tsubo price for each town in one municipality."""
+    grouped: dict[str, list[float]] = {}
+    counts: dict[str, int] = {}
+    for item in listings:
+        if item.ward != ward or not item.town:
+            continue
+        counts[item.town] = counts.get(item.town, 0) + 1
+        if item.tsubo_man is not None:
+            grouped.setdefault(item.town, []).append(item.tsubo_man)
+    rows: list[dict[str, Any]] = []
+    for town, listing_count in counts.items():
+        units = grouped.get(town, [])
+        rows.append(
+            {
+                "town": town,
+                "listing_count": listing_count,
+                "priced_count": len(units),
+                "mean_man": round_unit_price(mean_or_none(units)),
+                "median_man": round_unit_price(median_or_none(units)),
+            }
+        )
+    rows.sort(
+        key=lambda row: (
+            row["median_man"] is None,
+            -(row["median_man"] or 0),
+            row["town"],
+        )
+    )
+    return rows
+
+
+def town_stats_map(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {str(row.get("town") or ""): row for row in rows if row.get("town")}
 
 
 def ward_stats_map(summary: dict[str, Any]) -> dict[str, dict[str, Any]]:

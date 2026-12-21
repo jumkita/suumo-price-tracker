@@ -11,3 +11,6 @@ data/scrape_*.log
 *.log
 site/index.html
 site/data/
+data/mlit/*.zip
+data/mlit/extract/
+data/mlit/*.csv

@@ -24,6 +24,22 @@
   var suspectPct = numberAttr("data-suspect-pct", 30);
   var geojson = null;
   var selectedWard = "";
+  var selectedTown = "";
+  var townGeo = {};
+  var townTable = document.getElementById("town-price-table");
+  var townSource = document.getElementById("town-map-source");
+  var areaCodes = readAreaCodes();
+
+  function readAreaCodes() {
+    var node = document.getElementById("area-codes");
+    if (!node) return {};
+    try {
+      var parsed = JSON.parse(node.textContent || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
 
   function numberAttr(name, fallback) {
     var value = mapRoot ? Number(mapRoot.getAttribute(name)) : NaN;
@@ -160,6 +176,32 @@
     return (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
+  function summarize(units) {
+    var sum = units.reduce(function (acc, value) {
+      return acc + value;
+    }, 0);
+    return {
+      priced_count: units.length,
+      mean_man: units.length ? sum / units.length : null,
+      median_man: median(units),
+    };
+  }
+
+  function aggregateTowns(prefs, ward) {
+    var grouped = {};
+    listings.forEach(function (item) {
+      if (item.ward !== ward || !item.town) return;
+      if (!listingMatchesPrefs(item, prefs)) return;
+      if (!grouped[item.town]) grouped[item.town] = [];
+      if (item.tsubo_man != null) grouped[item.town].push(item.tsubo_man);
+    });
+    var stats = {};
+    Object.keys(grouped).forEach(function (town) {
+      stats[town] = summarize(grouped[town]);
+    });
+    return stats;
+  }
+
   function aggregate(prefs) {
     var grouped = {};
     listings.forEach(function (item) {
@@ -169,15 +211,7 @@
     });
     var stats = {};
     Object.keys(grouped).forEach(function (ward) {
-      var units = grouped[ward];
-      var sum = units.reduce(function (acc, value) {
-        return acc + value;
-      }, 0);
-      stats[ward] = {
-        priced_count: units.length,
-        mean_man: units.length ? sum / units.length : null,
-        median_man: median(units),
-      };
+      stats[ward] = summarize(grouped[ward]);
     });
     return stats;
   }
@@ -251,7 +285,8 @@
       metricLabel() +
       "坪単価（万円/坪）／ " +
       (prefsAreEmpty(prefs) ? "希望条件なし" : "希望条件に合う物件だけで計算") +
-      (selectedWard ? " ／ " + selectedWard + "で絞り込み中" : "");
+      (selectedWard ? " ／ " + selectedWard + "で絞り込み中" : "") +
+      (selectedTown ? " ／ " + selectedTown : "");
   }
 
   function ringsOf(geometry) {
@@ -417,6 +452,116 @@
     mapMount.innerHTML = parts.join("");
   }
 
+  function renderTownMap(stats) {
+    if (!mapMount || !selectedWard) return;
+    var code = areaCodes[selectedWard] || "";
+    var collection = townGeo[code];
+    if (!collection) return;
+    var width = MAP_WIDTH;
+    var height = MAP_HEIGHT;
+    var pad = 18;
+    var features = collection.features || [];
+    var points = [];
+    features.forEach(function (feature) {
+      ringsOf(feature.geometry).forEach(function (ring) {
+        ring.forEach(function (pair) {
+          points.push(pair);
+        });
+      });
+    });
+    if (!points.length) return;
+    var lons = points.map(function (p) { return p[0]; });
+    var lats = points.map(function (p) { return p[1]; });
+    var minLon = Math.min.apply(null, lons);
+    var maxLon = Math.max.apply(null, lons);
+    var minLat = Math.min.apply(null, lats);
+    var maxLat = Math.max.apply(null, lats);
+    var lonScale = Math.cos((((minLat + maxLat) / 2) * Math.PI) / 180);
+    var spanX = Math.max((maxLon - minLon) * lonScale, 1e-9);
+    var spanY = Math.max(maxLat - minLat, 1e-9);
+    var scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
+    var offsetX = pad + (width - pad * 2 - spanX * scale) / 2;
+    var offsetY = pad + (height - pad * 2 - spanY * scale) / 2;
+    function project(lon, lat) {
+      return [offsetX + (lon - minLon) * lonScale * scale, offsetY + (maxLat - lat) * scale];
+    }
+    var values = [];
+    Object.keys(stats).forEach(function (town) {
+      var stat = stats[town];
+      var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
+      if (value != null) values.push(value);
+    });
+    var vmin = values.length ? Math.min.apply(null, values) : 0;
+    var vmax = values.length ? Math.max.apply(null, values) : 1;
+    if (vmin === vmax) vmax = vmin + 1;
+    var totalHeight = height + LEGEND_HEIGHT;
+    var parts = [
+      '<svg class="price-map-svg" viewBox="0 0 ' + width + " " + totalHeight +
+        '" role="img" aria-label="' + escapeHtml(selectedWard) + 'の町丁目坪単価マップ" style="width:100%;height:auto;max-width:760px">',
+      '<rect x="0" y="0" width="' + width + '" height="' + totalHeight + '" fill="#fffdf8" rx="16"/>',
+    ];
+    features.forEach(function (feature) {
+      var name = (feature.properties || {}).name || "";
+      var stat = stats[name] || {};
+      var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
+      var count = stat.priced_count || 0;
+      var path = ringsOf(feature.geometry)
+        .map(function (ring) {
+          return ring.map(function (pair, index) {
+            var xy = project(pair[0], pair[1]);
+            return (index ? "L" : "M") + xy[0].toFixed(1) + "," + xy[1].toFixed(1);
+          }).join(" ") + " Z";
+        })
+        .join(" ");
+      var fill = value == null ? NO_DATA_FILL : colorFor(value, vmin, vmax);
+      var title = name + " " + metricLabel() + " " +
+        (value == null ? "データなし" : Math.round(value) + "万円/坪") + " / " + count + "件";
+      parts.push(
+        '<g class="price-map-area' + (selectedTown === name ? " is-selected" : "") +
+          '" data-town="' + escapeHtml(name) + '" data-clickable="true"><path d="' + path +
+          '" fill="' + fill + '" stroke="#fffdf8" stroke-width="0.6"><title>' +
+          escapeHtml(title) + "</title></path></g>"
+      );
+    });
+    parts.push(legendSvg(values.length ? [vmin, vmax] : null, height));
+    parts.push("</svg>");
+    mapMount.innerHTML = parts.join("");
+  }
+
+  function renderTownTable(stats) {
+    if (!townTable) return;
+    if (!selectedWard) {
+      townTable.innerHTML = "";
+      if (townSource) townSource.hidden = true;
+      return;
+    }
+    if (townSource) townSource.hidden = false;
+    var rows = Object.keys(stats).map(function (town) {
+      return { town: town, stat: stats[town] };
+    });
+    rows.sort(function (a, b) {
+      var left = mapMetric === "median" ? a.stat.median_man : a.stat.mean_man;
+      var right = mapMetric === "median" ? b.stat.median_man : b.stat.mean_man;
+      if (left == null && right == null) return a.town < b.town ? -1 : 1;
+      if (left == null) return 1;
+      if (right == null) return -1;
+      return right - left;
+    });
+    var body = rows.map(function (row) {
+      var value = mapMetric === "median" ? row.stat.median_man : row.stat.mean_man;
+      var mark = row.stat.priced_count < lowSampleCount ? "＊" : "";
+      return "<tr><td>" + escapeHtml(row.town) + "</td><td>" +
+        (value == null ? "-" : Math.round(value) + mark) + "</td><td>" +
+        row.stat.priced_count + "</td></tr>";
+    }).join("");
+    townTable.innerHTML =
+      "<p class=\"sub\">" + escapeHtml(selectedWard) +
+      "の町丁目です。件数の少ない町は参考値です。町をタップすると値下げ一覧をその町に絞ります。</p>" +
+      "<div class=\"table-wrap\"><table class=\"simple-table\"><thead><tr><th>町丁目</th><th>" +
+      escapeHtml(metricLabel()) + "（万円/坪）</th><th>件数</th></tr></thead><tbody>" +
+      body + "</tbody></table></div>";
+  }
+
   function showDetail(ward, stats) {
     if (!mapDetail) return;
     var stat = stats[ward];
@@ -446,8 +591,45 @@
     var stats = aggregate(prefs);
     syncToolbar();
     updateCaption(prefs);
+    if (selectedWard && townGeo[areaCodes[selectedWard] || ""]) {
+      var townStats = aggregateTowns(prefs, selectedWard);
+      renderTownMap(townStats);
+      renderTownTable(townStats);
+      if (selectedTown && townStats[selectedTown]) {
+        showDetail(selectedTown, townStats);
+      } else if (mapDetail) {
+        mapDetail.textContent = selectedWard + "の町丁目です。色は" + metricLabel() + "坪単価です。";
+      }
+      return;
+    }
+    renderTownTable({});
     renderMap(stats);
     if (selectedWard) showDetail(selectedWard, stats);
+  }
+
+  function openTownMap(ward) {
+    var code = areaCodes[ward] || "";
+    selectedWard = ward;
+    selectedTown = "";
+    document.dispatchEvent(new CustomEvent("suumo-map-ward", { detail: { ward: ward, town: "" } }));
+    if (!code) {
+      refreshMap();
+      return;
+    }
+    if (townGeo[code]) {
+      refreshMap();
+      return;
+    }
+    if (mapDetail) mapDetail.textContent = ward + "の町丁目を読み込み中です。";
+    fetchJson("data/towns/" + code + ".json")
+      .then(function (collection) {
+        townGeo[code] = collection;
+        refreshMap();
+      })
+      .catch(function () {
+        if (mapDetail) mapDetail.textContent = ward + "の町丁目境界を読み込めませんでした。";
+        refreshMap();
+      });
   }
 
   function loadWatchlist() {
@@ -668,13 +850,18 @@
     }
     var area = event.target.closest(".price-map-area");
     if (area && area.getAttribute("data-clickable") === "true") {
-      selectedWard = area.getAttribute("data-ward") || "";
-      document.dispatchEvent(
-        new CustomEvent("suumo-map-ward", { detail: { ward: selectedWard } })
-      );
-      refreshMap();
-      var drops = document.getElementById("drops-section");
-      if (drops) drops.scrollIntoView({ behavior: "smooth", block: "start" });
+      var town = area.getAttribute("data-town") || "";
+      if (town) {
+        selectedTown = town;
+        document.dispatchEvent(
+          new CustomEvent("suumo-map-ward", { detail: { ward: selectedWard, town: town } })
+        );
+        refreshMap();
+        var drops = document.getElementById("drops-section");
+        if (drops) drops.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        openTownMap(area.getAttribute("data-ward") || "");
+      }
     }
   });
 
@@ -682,6 +869,7 @@
     btn.addEventListener("click", function () {
       mapKind = btn.getAttribute("data-map-kind") || "ward";
       selectedWard = "";
+      selectedTown = "";
       resetMapDetail();
       document.dispatchEvent(new CustomEvent("suumo-map-ward", { detail: { ward: "" } }));
       refreshMap();
@@ -697,8 +885,9 @@
   if (clearWard) {
     clearWard.addEventListener("click", function () {
       selectedWard = "";
+      selectedTown = "";
       resetMapDetail();
-      document.dispatchEvent(new CustomEvent("suumo-map-ward", { detail: { ward: "" } }));
+      document.dispatchEvent(new CustomEvent("suumo-map-ward", { detail: { ward: "", town: "" } }));
       refreshMap();
     });
   }

@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from src.tokyo_map import load_tokyo_geojson, map_value_text, render_tokyo_map_svg
+from src.tokyo_map import (
+    load_tokyo_geojson,
+    map_value_text,
+    render_tokyo_map_svg,
+    render_town_map_svg,
+)
+from src.town_address import load_town_geojson
 from src.ward_stats import ward_stats_map
 
 
@@ -57,3 +63,15 @@ def test_low_sample_areas_are_marked() -> None:
     assert ">90*<" in svg
     assert ">155<" in svg
     assert map_value_text(None, 0) == "-"
+
+
+def test_town_map_svg_colors_matched_chome() -> None:
+    svg = render_town_map_svg(
+        {"岩本町二丁目": {"mean_man": 800.0, "median_man": 780.0, "priced_count": 4}},
+        load_town_geojson("13101"),
+        metric="median",
+    )
+    assert 'data-map-kind="town"' in svg
+    assert 'data-town="岩本町二丁目"' in svg
+    assert "780万円/坪" in svg
+    assert "中央値坪単価（万円/坪）" in svg

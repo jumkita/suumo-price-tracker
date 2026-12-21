@@ -44,6 +44,10 @@ jobs:
       - name: Export published JSON
         run: python scripts/export_published.py
 
+      - name: Scrape new-condo asking prices
+        continue-on-error: true
+        run: python scripts/scrape_new_condos.py --interval "${REQUEST_INTERVAL}"
+
       - name: Commit and push published JSON
         shell: bash
         run: |
@@ -66,6 +70,7 @@ jobs:
           test -f data/published/listings_index.json
           test -f data/published/ward_unit_prices.json
           test -f data/published/market_trend.json
+          test -f data/published/new_condo_prices.json
 
           COUNT="$(python -c "import json; print(json.load(open('$LATEST_FILE', encoding='utf-8'))['listing_count'])")"
           echo "published_listing_count=${COUNT}"
@@ -81,6 +86,10 @@ jobs:
           git add data/published/listings_index_*.json
           git add data/published/ward_unit_prices.json
           git add data/published/market_trend.json
+          git add data/published/new_condo_prices.json
+          if [ -f data/published/transaction_unit_prices.json ]; then
+            git add data/published/transaction_unit_prices.json
+          fi
           git add "$HISTORY_FILE"
           git add "$INSIGHT_JSON"
           git add "$INSIGHT_MD"

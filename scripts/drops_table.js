@@ -14,6 +14,7 @@
   var sortKey = "rate";
   var sortDir = -1;
   var mapWard = "";
+  var mapTown = "";
   var PRESETS = {
     family: {
       wards: [],
@@ -457,6 +458,7 @@
       }
       var visible = rowMatchesPrefs(row, prefs);
       if (mapWard && rowDisplay(row, "ward") !== mapWard) visible = false;
+      if (mapTown && (row.getAttribute("data-town") || "") !== mapTown) visible = false;
       Array.prototype.forEach.call(inputs, function (input) {
         if (!rowMatchesFilter(row, input)) visible = false;
       });
@@ -590,6 +592,7 @@
 
   document.addEventListener("suumo-map-ward", function (event) {
     mapWard = (event.detail && event.detail.ward) || "";
+    mapTown = (event.detail && event.detail.town) || "";
     applyFilters();
   });
 

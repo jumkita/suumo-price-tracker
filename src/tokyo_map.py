@@ -15,6 +15,10 @@ MAP_SOURCE_NOTE = (
     "境界: 国土交通省「国土数値情報（行政区域データ）」を加工して作成。"
     "西多摩郡は監視対象外のためデータなし。"
 )
+TOWN_MAP_SOURCE_NOTE = (
+    "町丁目の境界: 「令和2年国勢調査 小地域（町丁・字等別）境界データ」"
+    "（政府統計の総合窓口）を加工して作成。2020年時点の区域です。"
+)
 MAP_BASIS_NOTE = (
     "SUUMOの売出価格（成約価格ではありません）から計算。"
     f"＊は掲載{LOW_SAMPLE_COUNT}件未満の参考値。面積10m2未満は誤記とみなして除外。"
@@ -258,6 +262,61 @@ def render_tokyo_map_svg(
                 f"</text>"
             )
         parts.append("</g>")
+    parts.append(_legend_svg((vmin, vmax) if values else None, metric, top=height))
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def render_town_map_svg(
+    town_stats: dict[str, dict[str, Any]],
+    geojson: dict[str, Any],
+    *,
+    metric: str = "mean",
+    width: int = SVG_WIDTH,
+    height: int = SVG_HEIGHT,
+) -> str:
+    """Choropleth of one municipality. Town names stay in the hover title; the table lists prices."""
+    features = list(geojson.get("features") or [])
+    points: list[tuple[float, float]] = []
+    for feature in features:
+        points.extend(_feature_points(feature))
+    if not points:
+        raise RuntimeError("no town map points")
+    lons = [lon for lon, _lat in points]
+    lats = [lat for _lon, lat in points]
+    project = _projector((min(lons), min(lats), max(lons), max(lats)), width, height, SVG_PAD)
+    values = [
+        value
+        for stat in town_stats.values()
+        for value in [_value_for_stat(stat, metric)]
+        if value is not None
+    ]
+    vmin = min(values) if values else 0.0
+    vmax = max(values) if values else 1.0
+    if vmin == vmax:
+        vmax = vmin + 1.0
+    total_height = height + LEGEND_HEIGHT
+    metric_label = METRIC_LABELS.get(metric, "平均")
+    parts = [
+        f'<svg class="price-map-svg" viewBox="0 0 {width} {total_height}" '
+        f'role="img" aria-label="町丁目の{metric_label}坪単価マップ" data-map-kind="town" '
+        'style="width:100%;height:auto;max-width:760px">'
+        f'<rect x="0" y="0" width="{width}" height="{total_height}" fill="#fffdf8" rx="16"/>'
+    ]
+    for feature in features:
+        name = str((feature.get("properties") or {}).get("name") or "")
+        stat = town_stats.get(name)
+        value = _value_for_stat(stat, metric)
+        count = int((stat or {}).get("priced_count") or 0)
+        fill = NO_DATA_FILL if value is None else _lerp_color((value - vmin) / (vmax - vmin))
+        path = _feature_path(feature, project)
+        label = format_unit_price(value) if value is not None else "データなし"
+        title = f"{name} {metric_label} {label} / {count}件"
+        parts.append(
+            f'<g class="price-map-area" data-town="{name}" data-clickable="true">'
+            f'<path d="{path}" fill="{fill}" stroke="#fffdf8" stroke-width="0.6">'
+            f"<title>{title}</title></path></g>"
+        )
     parts.append(_legend_svg((vmin, vmax) if values else None, metric, top=height))
     parts.append("</svg>")
     return "".join(parts)

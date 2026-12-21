@@ -78,7 +78,19 @@ from src.property_history import (
     format_tenure,
 )
 from src.scraper.suumo import default_fetch
-from src.tokyo_map import MAP_BASIS_NOTE, MAP_SOURCE_NOTE, render_tokyo_map_svg
+from src.tokyo_map import (
+    MAP_BASIS_NOTE,
+    MAP_SOURCE_NOTE,
+    TOWN_MAP_SOURCE_NOTE,
+    render_tokyo_map_svg,
+)
+from src.new_condo import NEW_CONDO_PRICES_NAME, new_condo_ward_map
+from src.town_address import TOWN_GEO_DIR, town_key, town_names
+from src.transaction_prices import (
+    TRANSACTION_PRICES_NAME,
+    TRANSACTION_SOURCE_NOTE,
+    transaction_ward_map,
+)
 from src.tweet_draft import build_tweet_draft
 from src.unit_price import LOW_SAMPLE_COUNT, format_unit_price, tsubo_unit_price_man
 from src.ward_stats import (
@@ -87,7 +99,14 @@ from src.ward_stats import (
     listings_from_index,
     ward_stats_map,
 )
-from src.wards import CITYWIDE_AREA_LABEL, AreaCoverage, coverage_from_payload
+from src.wards import (
+    CITYWIDE_AREA_LABEL,
+    TOKYO_23_WARDS,
+    TOKYO_CITIES,
+    AreaCoverage,
+    area_code_for,
+    coverage_from_payload,
+)
 
 PUBLISH_DIR = ROOT / "data" / "published"
 SITE_DIR = ROOT / "site"
@@ -391,6 +410,74 @@ def _market_section(comps: MarketComps | None) -> str:
     """
 
 
+def _area_codes_json() -> str:
+    codes = {name: code for name, code in (*TOKYO_23_WARDS, *TOKYO_CITIES)}
+    return json.dumps(codes, ensure_ascii=False)
+
+
+def _price_cell(value: object) -> str:
+    if value is None or value == "":
+        return "-"
+    try:
+        return f"{float(value):.0f}"
+    except (TypeError, ValueError):
+        return "-"
+
+
+def _compare_section(
+    ward_prices: dict | None,
+    new_condo: dict | None,
+    transactions: dict | None,
+) -> str:
+    used = ward_stats_map(ward_prices or {})
+    new_wards = new_condo_ward_map(new_condo)
+    trade = transaction_ward_map(transactions)
+    rows = []
+    for name, _code in (*TOKYO_23_WARDS, *TOKYO_CITIES):
+        used_row = used.get(name) or {}
+        new_row = new_wards.get(name) or {}
+        trade_row = trade.get(name) or {}
+        rows.append(
+            "<tr>"
+            f"<td>{_escape(name)}</td>"
+            f"<td>{_price_cell(used_row.get('median_man'))}</td>"
+            f"<td>{_price_cell(new_row.get('median_man'))}</td>"
+            f"<td>{_price_cell(trade_row.get('median_man'))}</td>"
+            f"<td>{int(trade_row.get('count') or 0)}</td>"
+            "</tr>"
+        )
+    new_note = (
+        f"新築は価格が1つに決まる住戸・タイプだけを集計し、価格未定と価格帯は除いています。"
+        f"取得日 {_escape((new_condo or {}).get('snapshot_date') or '未取得')}、"
+        f"{int((new_condo or {}).get('priced_count') or 0)}件。"
+        if new_condo
+        else "新築マンションの売出はまだ取得していません。"
+    )
+    trade_note = (
+        f"{_escape(TRANSACTION_SOURCE_NOTE)}。"
+        f"{_escape((transactions or {}).get('period_from') or '')}〜"
+        f"{_escape((transactions or {}).get('period_to') or '')}の"
+        f"中古マンション等・不動産取引価格情報です。"
+        "取引価格はアンケートに基づく成約に近い数字で、売出価格とは別です。"
+        "取引価格情報と成約価格情報は重複しうるため、ここでは取引価格情報だけを使っています。"
+        "公表価格は有効数字2桁です。"
+        if transactions
+        else "取引価格データはまだありません。"
+    )
+    return f"""
+    <section class="card" id="price-compare">
+      <h2>売出と取引の坪単価</h2>
+      <p class="sub">中古と新築の売出中央値、国交省の取引価格中央値を並べています。単位は万円/坪です。新築と中古は混ぜていません。</p>
+      <p class="sub">{new_note}</p>
+      <p class="sub">{trade_note}</p>
+      <div class="table-wrap"><table class="simple-table">
+        <thead><tr><th>エリア</th><th>中古売出</th><th>新築売出</th><th>取引価格</th><th>取引件数</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody>
+      </table></div>
+    </section>
+    """
+
+
 def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
     stats = ward_stats_map(ward_prices or {})
     ward_svg = render_tokyo_map_svg(stats, kind="ward", metric="mean")
@@ -398,7 +485,7 @@ def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
     <section class="card" id="price-map" data-snapshot-date="{_attr(snapshot_date)}"
       data-low-sample="{LOW_SAMPLE_COUNT}" data-suspect-pct="{SUSPECT_CHANGE_PCT:.0f}">
       <h2>坪単価マップ</h2>
-      <p class="sub">掲載中の中古マンションの坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると値下げ一覧を絞ります。</p>
+      <p class="sub">掲載中の中古マンションの売出坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると町丁目の地図と表が出ます。町をタップすると値下げ一覧をその町に絞ります。</p>
       <div class="map-toolbar" role="group" aria-label="地図の表示切り替え">
         <button type="button" data-map-kind="ward" class="is-active" aria-pressed="true">23区</button>
         <button type="button" data-map-kind="city" aria-pressed="false">市部</button>
@@ -409,8 +496,11 @@ def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
       <p class="map-caption" id="price-map-caption">23区・平均坪単価（万円/坪）／ 希望条件なし</p>
       <div id="price-map-svg">{ward_svg}</div>
       <p class="sub" id="price-map-detail">地図の数字は万円/坪です。タップすると中央値と件数も出ます。</p>
+      <div id="town-price-table"></div>
       <p class="sub">{_escape(MAP_BASIS_NOTE)}</p>
       <p class="sub">{_escape(MAP_SOURCE_NOTE)}</p>
+      <p class="sub" id="town-map-source" hidden>{_escape(TOWN_MAP_SOURCE_NOTE)}</p>
+      <script type="application/json" id="area-codes">{_area_codes_json()}</script>
     </section>
     """
 
@@ -619,7 +709,11 @@ def _drop_rows(drops: list[PriceChange], context: DropContext) -> str:
     for item in drops:
         values = _row_values(item, context)
         listing_id = context.histories.unit_id(item.url, item.property_id)
-        attrs = [f'data-id="{_attr(listing_id)}"']
+        town = town_key(
+            item.address,
+            set(town_names(area_code_for(item.ward_name))),
+        )
+        attrs = [f'data-id="{_attr(listing_id)}"', f'data-town="{_attr(town)}"']
         if item.relisted:
             attrs.append('data-relisted="1"')
         cells = []
@@ -1085,6 +1179,8 @@ def render_html(
     ward_prices: dict | None = None,
     trend: dict | None = None,
     comps: MarketComps | None = None,
+    new_condo: dict | None = None,
+    transactions: dict | None = None,
 ) -> str:
     snapshot_date = current.get("snapshot_date", "-")
     generated_at = current.get("generated_at", "-")
@@ -1099,6 +1195,7 @@ def render_html(
     coverage_html = _coverage_section(current)
     map_html = _map_section(ward_prices, day)
     market_html = _market_section(comps)
+    compare_html = _compare_section(ward_prices, new_condo, transactions)
     trend_html = _trend_block(trend)
     new_rows = comparison.new_listings if comparison is not None else []
     removed_rows = comparison.removed_listings if comparison is not None else []
@@ -1157,6 +1254,7 @@ def render_html(
     </section>
     {map_html}
     {market_html}
+    {compare_html}
     {prefs}
     <section class="card" id="my-picks">
       <h2>あなたの注目</h2>
@@ -1254,6 +1352,8 @@ def build_site(
     trend = _load(publish_dir / MARKET_TREND_NAME)
     listings_index = _load(publish_dir / LISTINGS_INDEX_NAME) or {}
     comps = build_market_comps(listings_from_index(listings_index), str(snapshot_date or ""))
+    new_condo = _load(publish_dir / NEW_CONDO_PRICES_NAME)
+    transactions = _load(publish_dir / TRANSACTION_PRICES_NAME)
 
     site_dir.mkdir(parents=True, exist_ok=True)
     index = site_dir / "index.html"
@@ -1267,6 +1367,8 @@ def build_site(
             ward_prices=ward_prices,
             trend=trend,
             comps=comps,
+            new_condo=new_condo,
+            transactions=transactions,
         ),
         encoding="utf-8",
     )
@@ -1301,6 +1403,14 @@ def build_site(
             GEOJSON_PATH.read_text(encoding="utf-8"),
             encoding="utf-8",
         )
+    town_dir = data_dir / "towns"
+    town_dir.mkdir(exist_ok=True)
+    if TOWN_GEO_DIR.exists():
+        for source in sorted(TOWN_GEO_DIR.glob("?????.json")):
+            (town_dir / source.name).write_text(
+                source.read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
     return index
 
 

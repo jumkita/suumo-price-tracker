@@ -122,6 +122,14 @@ def all_tokyo_watches() -> list[WardWatch]:
     return all_ward_watches() + all_city_watches()
 
 
+def area_code_for(area_label: str) -> str:
+    core = area_core_name(area_label)
+    for area_name, area_code in (*TOKYO_23_WARDS, *TOKYO_CITIES):
+        if core == area_name:
+            return area_code
+    return ""
+
+
 def area_core_name(area_label: str) -> str:
     text = (area_label or "").strip()
     if text.endswith(WATCH_NAME_SUFFIX):
