@@ -1,0 +1,11 @@
+---
+description: 作業後は GitHub まで commit と push する
+alwaysApply: true
+---
+
+# GitHub への反映
+
+- 依頼された作業が終わったら、変更をコミットして GitHub まで push する
+- コミットメッセージは「なぜ」を短く含める
+- 秘密情報や無関係な変更は含めない
+- force push や履歴の書き換えは、ユーザーが明示したときだけ行う
