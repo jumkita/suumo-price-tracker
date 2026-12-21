@@ -9,6 +9,7 @@ from src.ward_stats import (
     build_ward_unit_prices,
     filter_listings_by_prefs,
     listings_from_index,
+    resolve_town_display_stats,
 )
 
 
@@ -103,6 +104,24 @@ def test_listings_index_keeps_town_and_aggregates_within_ward() -> None:
     assert towns["nc_2"] == "一番町"
     rows = aggregate_town_unit_prices(listings_from_index(index), "千代田区")
     by_town = {row["town"]: row for row in rows}
-    assert by_town["岩本町二丁目"]["priced_count"] == 1
+    assert by_town["岩本町"]["priced_count"] == 1
+    assert "岩本町二丁目" not in by_town
     assert by_town["一番町"]["median_man"] is not None
-    assert by_town["岩本町二丁目"]["median_man"] < by_town["一番町"]["median_man"]
+    assert by_town["岩本町"]["median_man"] < by_town["一番町"]["median_man"]
+
+
+def test_town_prices_combine_chomes_of_the_same_town() -> None:
+    payload = _payload()
+    payload["configs"][0]["listings"][1]["address"] = "東京都千代田区岩本町１"
+    index = build_listings_index(payload)
+    towns = {row["listing_id"]: row["town"] for row in index["listings"]}
+    assert towns["nc_1"] == "岩本町二丁目"
+    assert towns["nc_2"] == "岩本町一丁目"
+    rows = aggregate_town_unit_prices(listings_from_index(index), "千代田区")
+    by_town = {row["town"]: row for row in rows}
+    assert list(by_town) == ["岩本町"]
+    assert by_town["岩本町"]["priced_count"] == 2
+    display = resolve_town_display_stats(rows, ["岩本町一丁目", "岩本町二丁目", "一番町"])
+    assert display["岩本町一丁目"]["median_man"] == by_town["岩本町"]["median_man"]
+    assert display["岩本町二丁目"]["filter_town"] == "岩本町"
+    assert display["一番町"]["priced_count"] == 0

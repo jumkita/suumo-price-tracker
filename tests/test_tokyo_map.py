@@ -9,7 +9,7 @@ from src.tokyo_map import (
     render_town_map_svg,
 )
 from src.town_address import load_town_geojson
-from src.ward_stats import ward_stats_map
+from src.ward_stats import resolve_town_display_stats, ward_stats_map
 
 
 def test_geojson_covers_wards_and_cities() -> None:
@@ -65,13 +65,23 @@ def test_low_sample_areas_are_marked() -> None:
     assert map_value_text(None, 0) == "-"
 
 
-def test_town_map_svg_colors_matched_chome() -> None:
-    svg = render_town_map_svg(
-        {"岩本町二丁目": {"mean_man": 800.0, "median_man": 780.0, "priced_count": 4}},
-        load_town_geojson("13101"),
-        metric="median",
+def test_town_map_svg_paints_chomes_with_parent_town_price() -> None:
+    geojson = load_town_geojson("13101")
+    geo_names = [
+        str((feature.get("properties") or {}).get("name") or "")
+        for feature in geojson.get("features") or []
+    ]
+    display = resolve_town_display_stats(
+        [{"town": "岩本町", "mean_man": 800.0, "median_man": 780.0, "priced_count": 24}],
+        geo_names,
     )
+    svg = render_town_map_svg(display, geojson, metric="median")
     assert 'data-map-kind="town"' in svg
+    assert 'data-town="岩本町一丁目"' in svg
     assert 'data-town="岩本町二丁目"' in svg
+    assert 'data-filter-town="岩本町"' in svg
+    assert "岩本町 中央値 780万円/坪" in svg
     assert "780万円/坪" in svg
+    assert svg.count('class="price-map-label price-map-value"') == 1
+    assert ">780<" in svg
     assert "中央値坪単価（万円/坪）" in svg

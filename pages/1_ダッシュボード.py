@@ -109,19 +109,19 @@ from src.tokyo_map import (
     render_tokyo_map_svg,
     render_town_map_svg,
 )
-from src.town_address import load_town_geojson, town_key, town_names
+from src.town_address import load_town_geojson, same_town, town_key, town_names
 from src.unit_price import format_unit_price, tsubo_unit_price_man
 from src.ward_stats import (
     LISTINGS_INDEX_NAME,
     IndexListing,
+    aggregate_town_unit_prices,
     aggregate_ward_unit_prices,
     build_listings_index,
     build_ward_unit_prices,
     citywide_unit_price_summary,
     filter_listings_by_prefs,
     listings_from_index,
-    aggregate_town_unit_prices,
-    town_stats_map,
+    resolve_town_display_stats,
     ward_stats_map,
 )
 from src.wards import area_code_for, classify_tokyo_area
@@ -407,6 +407,14 @@ def render_visit_banner(
         save_local_watch(watch_state)
 
 
+def drop_matches_map_town(item: PriceChange, map_town: str) -> bool:
+    listing_town = town_key(
+        item.address,
+        set(town_names(area_code_for(item.ward_name))),
+    )
+    return same_town(listing_town, map_town)
+
+
 def render_price_map(
     payload: dict | None,
     index_listings: list[IndexListing],
@@ -459,27 +467,38 @@ def render_price_map(
             f"中央値 {format_unit_price(selected.get('median_man'))} ／ "
             f"{selected.get('priced_count') or 0}件"
         )
-    town_rows = aggregate_town_unit_prices(
-        filter_listings_by_prefs(index_listings, prefs, snapshot_date),
-        map_ward,
-    )
+    filtered_listings = filter_listings_by_prefs(index_listings, prefs, snapshot_date)
+    town_rows = aggregate_town_unit_prices(filtered_listings, map_ward)
     code = area_code_for(map_ward)
-    if code and town_rows:
+    geo_names: list[str] = []
+    town_geo = None
+    if code:
+        try:
+            town_geo = load_town_geojson(code)
+            geo_names = [
+                str((feature.get("properties") or {}).get("name") or "")
+                for feature in town_geo.get("features") or []
+            ]
+        except (OSError, RuntimeError, json.JSONDecodeError):
+            st.caption("町の境界を読み込めませんでした。")
+    display_stats = resolve_town_display_stats(town_rows, geo_names)
+    if town_geo is not None:
         try:
             town_svg = render_town_map_svg(
-                town_stats_map(town_rows),
-                load_town_geojson(code),
+                display_stats,
+                town_geo,
                 metric="median" if map_metric == "中央値" else "mean",
             )
             st.markdown(town_svg, unsafe_allow_html=True)
             st.caption(TOWN_MAP_SOURCE_NOTE)
+            st.caption("地図の数字は町ごとの万円/坪です。同じ町の丁目はまとめています。")
         except (OSError, RuntimeError, json.JSONDecodeError):
-            st.caption("町丁目の境界を読み込めませんでした。")
+            st.caption("町の境界を読み込めませんでした。")
         st.dataframe(
             pd.DataFrame(
                 [
                     {
-                        "町丁目": row["town"],
+                        "町": row["town"],
                         "中央値": row["median_man"],
                         "平均": row["mean_man"],
                         "件数": row["priced_count"],
@@ -498,7 +517,7 @@ def render_price_map(
         if district_rows:
             st.caption(
                 f"{TRANSACTION_SOURCE_NOTE}。{map_ward}の地区別取引価格です。"
-                "地区名は町単位で、売出の町丁目とは一致しないことがあります。"
+                "地区名は町単位です。"
             )
             st.dataframe(
                 pd.DataFrame(
@@ -514,7 +533,7 @@ def render_price_map(
                 hide_index=True,
             )
     town_options = [ALL_LABEL] + [str(row["town"]) for row in town_rows]
-    map_town = st.selectbox("値下げ一覧の町丁目", town_options, key=f"map_town_{map_ward}")
+    map_town = st.selectbox("値下げ一覧の町", town_options, key=f"map_town_{map_ward}")
     if map_town == ALL_LABEL:
         return map_ward
     return f"{map_ward}\t{map_town}"
@@ -1089,9 +1108,7 @@ def render_dashboard() -> None:
         matched_drops = [item for item in matched_drops if ward_label(item.ward_name) == map_ward]
     if map_town:
         matched_drops = [
-            item
-            for item in matched_drops
-            if town_key(item.address, set(town_names(area_code_for(item.ward_name)))) == map_town
+            item for item in matched_drops if drop_matches_map_town(item, map_town)
         ]
     if context.comps is not None:
         render_market_table(context.comps)

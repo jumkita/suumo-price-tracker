@@ -458,7 +458,11 @@
       }
       var visible = rowMatchesPrefs(row, prefs);
       if (mapWard && rowDisplay(row, "ward") !== mapWard) visible = false;
-      if (mapTown && (row.getAttribute("data-town") || "") !== mapTown) visible = false;
+      if (mapTown) {
+        var rowTown = row.getAttribute("data-town") || "";
+        var rowStem = row.getAttribute("data-town-stem") || rowTown;
+        if (rowStem !== mapTown) visible = false;
+      }
       Array.prototype.forEach.call(inputs, function (input) {
         if (!rowMatchesFilter(row, input)) visible = false;
       });

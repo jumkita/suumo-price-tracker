@@ -85,7 +85,7 @@ from src.tokyo_map import (
     render_tokyo_map_svg,
 )
 from src.new_condo import NEW_CONDO_PRICES_NAME, new_condo_ward_map
-from src.town_address import TOWN_GEO_DIR, town_key, town_names
+from src.town_address import TOWN_GEO_DIR, town_key, town_names, town_stem
 from src.transaction_prices import (
     TRANSACTION_PRICES_NAME,
     TRANSACTION_SOURCE_NOTE,
@@ -485,7 +485,7 @@ def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
     <section class="card" id="price-map" data-snapshot-date="{_attr(snapshot_date)}"
       data-low-sample="{LOW_SAMPLE_COUNT}" data-suspect-pct="{SUSPECT_CHANGE_PCT:.0f}">
       <h2>坪単価マップ</h2>
-      <p class="sub">掲載中の中古マンションの売出坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると町丁目の地図と表が出ます。町をタップすると値下げ一覧をその町に絞ります。</p>
+      <p class="sub">掲載中の中古マンションの売出坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると町ごとの地図と表が出ます。地図の数字は万円/坪です。同じ町の丁目はまとめています。町をタップすると値下げ一覧をその町に絞ります。</p>
       <div class="map-toolbar" role="group" aria-label="地図の表示切り替え">
         <button type="button" data-map-kind="ward" class="is-active" aria-pressed="true">23区</button>
         <button type="button" data-map-kind="city" aria-pressed="false">市部</button>
@@ -713,7 +713,11 @@ def _drop_rows(drops: list[PriceChange], context: DropContext) -> str:
             item.address,
             set(town_names(area_code_for(item.ward_name))),
         )
-        attrs = [f'data-id="{_attr(listing_id)}"', f'data-town="{_attr(town)}"']
+        attrs = [
+            f'data-id="{_attr(listing_id)}"',
+            f'data-town="{_attr(town)}"',
+            f'data-town-stem="{_attr(town_stem(town))}"',
+        ]
         if item.relisted:
             attrs.append('data-relisted="1"')
         cells = []

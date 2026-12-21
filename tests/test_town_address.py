@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from src.town_address import kanji_number, town_key
+from src.town_address import kanji_number, same_town, town_key, town_stem
 
 CHIYODA = {
     "岩本町二丁目",
@@ -33,6 +33,20 @@ def test_town_key_reads_suumo_chome_and_block_numbers() -> None:
 def test_town_key_drops_kanda_prefix_used_by_suumo() -> None:
     assert town_key("東京都千代田区神田三崎町３", CHIYODA) == "三崎町三丁目"
     assert town_key("東京都千代田区神田猿楽町２", CHIYODA) == "猿楽町二丁目"
+
+
+def test_town_stem_drops_chome_and_keeps_plain_town_names() -> None:
+    assert town_stem("岩本町二丁目") == "岩本町"
+    assert town_stem("外神田四丁目") == "外神田"
+    assert town_stem("一番町") == "一番町"
+    assert town_stem("神田岩本町") == "神田岩本町"
+
+
+def test_same_town_matches_chome_to_parent_town() -> None:
+    assert same_town("岩本町二丁目", "岩本町") is True
+    assert same_town("九段南四丁目", "九段南") is True
+    assert same_town("岩本町", "神田岩本町") is False
+    assert same_town("", "岩本町") is False
 
 
 def test_town_key_folds_kana_and_kanji_variants() -> None:

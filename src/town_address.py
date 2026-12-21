@@ -12,6 +12,7 @@ TOWN_GEO_DIR = Path(__file__).resolve().parent.parent / "data" / "geo" / "towns"
 WATER_HCODE = "8154"
 _KANJI_DIGITS = "零一二三四五六七八九"
 _TOWN_NUMBER = re.compile(r"^(.+?)(\d+)(?:丁目)?")
+_CHOME_SUFFIX = re.compile(r"(?:[一二三四五六七八九十]+|\d+)丁目$")
 _WARD_PREFIX = re.compile(r"^.*?[区市]")
 # SUUMO and the census sometimes use different kanji or kana for the same town.
 _NAME_FOLD = str.maketrans({"ヶ": "ケ", "鶯": "鴬", "濤": "涛"})
@@ -19,6 +20,19 @@ _NAME_FOLD = str.maketrans({"ヶ": "ケ", "鶯": "鴬", "濤": "涛"})
 
 def fold_town_name(name: str) -> str:
     return name.translate(_NAME_FOLD)
+
+
+def town_stem(name: str) -> str:
+    """Drop the chome suffix so 岩本町二丁目 and 岩本町 share one town key."""
+    text = (name or "").strip()
+    stem = _CHOME_SUFFIX.sub("", text)
+    return stem or text
+
+
+def same_town(left: str, right: str) -> bool:
+    """True when two census names are the same town after dropping chome."""
+    left_stem = town_stem(left)
+    return bool(left_stem) and left_stem == town_stem(right)
 
 
 def kanji_number(value: int) -> str:

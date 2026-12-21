@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -9,7 +10,7 @@ from src.buyer_prefs import BuyerPrefs, layout_matches
 from src.listing_display import built_age_years, ward_label
 from src.listing_fields import parse_walk_minutes
 from src.scraper.suumo import listing_key
-from src.town_address import town_key, town_names
+from src.town_address import town_key, town_names, town_stem
 from src.unit_price import (
     mean_or_none,
     median_or_none,
@@ -280,19 +281,22 @@ def build_ward_unit_prices(
     }
 
 
-def aggregate_town_unit_prices(
+def _aggregate_unit_prices_by_key(
     listings: list[IndexListing],
     ward: str,
+    key_fn: Callable[[IndexListing], str],
 ) -> list[dict[str, Any]]:
-    """Mean and median asking tsubo price for each town in one municipality."""
     grouped: dict[str, list[float]] = {}
     counts: dict[str, int] = {}
     for item in listings:
         if item.ward != ward or not item.town:
             continue
-        counts[item.town] = counts.get(item.town, 0) + 1
+        key = str(key_fn(item) or "")
+        if not key:
+            continue
+        counts[key] = counts.get(key, 0) + 1
         if item.tsubo_man is not None:
-            grouped.setdefault(item.town, []).append(item.tsubo_man)
+            grouped.setdefault(key, []).append(item.tsubo_man)
     rows: list[dict[str, Any]] = []
     for town, listing_count in counts.items():
         units = grouped.get(town, [])
@@ -313,6 +317,46 @@ def aggregate_town_unit_prices(
         )
     )
     return rows
+
+
+def aggregate_town_unit_prices(
+    listings: list[IndexListing],
+    ward: str,
+) -> list[dict[str, Any]]:
+    """Mean and median asking tsubo price for each town in one municipality.
+
+    Chome suffixes are dropped so 岩本町一丁目 and 岩本町二丁目 share one price.
+    """
+    return _aggregate_unit_prices_by_key(
+        listings,
+        ward,
+        lambda item: town_stem(item.town),
+    )
+
+
+def resolve_town_display_stats(
+    town_rows: list[dict[str, Any]],
+    geo_names: list[str] | set[str],
+) -> dict[str, dict[str, Any]]:
+    """Paint every chome polygon with its parent town price."""
+    town_stats = town_stats_map(town_rows)
+    display: dict[str, dict[str, Any]] = {}
+    for name in geo_names:
+        if not name:
+            continue
+        stem = town_stem(name)
+        stat = town_stats.get(stem) or {}
+        priced_count = int(stat.get("priced_count") or 0)
+        display[name] = {
+            "town": name,
+            "label": stem,
+            "filter_town": stem,
+            "listing_count": int(stat.get("listing_count") or 0),
+            "priced_count": priced_count,
+            "mean_man": stat.get("mean_man"),
+            "median_man": stat.get("median_man"),
+        }
+    return display
 
 
 def town_stats_map(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:

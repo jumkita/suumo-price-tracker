@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 from typing import Any, Literal
 
+from src.town_address import town_stem
 from src.unit_price import LOW_SAMPLE_COUNT, format_unit_price
 from src.wards import classify_tokyo_area
 
@@ -120,6 +121,29 @@ def _ring_path(ring: list[list[float]], project) -> str:
 
 def _feature_path(feature: dict[str, Any], project) -> str:
     return " ".join(_ring_path(ring, project) for ring in _iter_rings(feature.get("geometry") or {}))
+
+
+def _projected_bbox(
+    feature: dict[str, Any],
+    project,
+) -> tuple[float, float, float, float] | None:
+    xs: list[float] = []
+    ys: list[float] = []
+    for ring in _iter_rings(feature.get("geometry") or {}):
+        for pair in ring:
+            x, y = project(float(pair[0]), float(pair[1]))
+            xs.append(x)
+            ys.append(y)
+    if not xs:
+        return None
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _feature_span(feature: dict[str, Any], project) -> tuple[float, float]:
+    bbox = _projected_bbox(feature, project)
+    if bbox is None:
+        return 0.0, 0.0
+    return bbox[2] - bbox[0], bbox[3] - bbox[1]
 
 
 def _centroid(feature: dict[str, Any], project) -> tuple[float, float]:
@@ -275,7 +299,7 @@ def render_town_map_svg(
     width: int = SVG_WIDTH,
     height: int = SVG_HEIGHT,
 ) -> str:
-    """Choropleth of one municipality. Town names stay in the hover title; the table lists prices."""
+    """Choropleth of one municipality. Each town gets one price label on its largest polygon."""
     features = list(geojson.get("features") or [])
     points: list[tuple[float, float]] = []
     for feature in features:
@@ -297,26 +321,50 @@ def render_town_map_svg(
         vmax = vmin + 1.0
     total_height = height + LEGEND_HEIGHT
     metric_label = METRIC_LABELS.get(metric, "平均")
+    label_feature_for_town: dict[str, tuple[float, int]] = {}
+    for index, feature in enumerate(features):
+        name = str((feature.get("properties") or {}).get("name") or "")
+        stat = town_stats.get(name) or {}
+        if _value_for_stat(stat, metric) is None:
+            continue
+        span_w, span_h = _feature_span(feature, project)
+        area = span_w * span_h
+        stem = str(stat.get("label") or town_stem(name))
+        previous = label_feature_for_town.get(stem)
+        if previous is None or area > previous[0]:
+            label_feature_for_town[stem] = (area, index)
+    labeled_towns = {index for _area, index in label_feature_for_town.values()}
     parts = [
         f'<svg class="price-map-svg" viewBox="0 0 {width} {total_height}" '
-        f'role="img" aria-label="町丁目の{metric_label}坪単価マップ" data-map-kind="town" '
+        f'role="img" aria-label="町の{metric_label}坪単価マップ" data-map-kind="town" '
         'style="width:100%;height:auto;max-width:760px">'
         f'<rect x="0" y="0" width="{width}" height="{total_height}" fill="#fffdf8" rx="16"/>'
     ]
-    for feature in features:
+    for index, feature in enumerate(features):
         name = str((feature.get("properties") or {}).get("name") or "")
         stat = town_stats.get(name)
         value = _value_for_stat(stat, metric)
         count = int((stat or {}).get("priced_count") or 0)
         fill = NO_DATA_FILL if value is None else _lerp_color((value - vmin) / (vmax - vmin))
         path = _feature_path(feature, project)
-        label = format_unit_price(value) if value is not None else "データなし"
-        title = f"{name} {metric_label} {label} / {count}件"
+        town_label = str((stat or {}).get("label") or town_stem(name) or name)
+        price_label = format_unit_price(value) if value is not None else "データなし"
+        title = f"{town_label} {metric_label} {price_label} / {count}件"
+        filter_town = str((stat or {}).get("filter_town") or town_label)
         parts.append(
-            f'<g class="price-map-area" data-town="{name}" data-clickable="true">'
+            f'<g class="price-map-area" data-town="{name}" data-filter-town="{filter_town}" '
+            f'data-clickable="true">'
             f'<path d="{path}" fill="{fill}" stroke="#fffdf8" stroke-width="0.6">'
-            f"<title>{title}</title></path></g>"
+            f"<title>{title}</title></path>"
         )
+        if value is not None and index in labeled_towns:
+            cx, cy = _centroid(feature, project)
+            parts.append(
+                f'<text class="price-map-label price-map-value" x="{cx:.1f}" y="{cy:.1f}" '
+                f'text-anchor="middle" font-size="{VALUE_FONT_SIZE}" font-weight="700" '
+                f'fill="#1c1a17" {LABEL_HALO_ATTRS}>{map_value_text(value, count)}</text>'
+            )
+        parts.append("</g>")
     parts.append(_legend_svg((vmin, vmax) if values else None, metric, top=height))
     parts.append("</svg>")
     return "".join(parts)
