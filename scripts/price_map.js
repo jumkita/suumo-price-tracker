@@ -1086,8 +1086,6 @@
           })
         );
         refreshMap();
-        var drops = document.getElementById("drops-section");
-        if (drops) drops.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         openTownMap(area.getAttribute("data-ward") || "");
       }
