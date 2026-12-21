@@ -125,3 +125,28 @@ def test_town_prices_combine_chomes_of_the_same_town() -> None:
     assert display["岩本町一丁目"]["median_man"] == by_town["岩本町"]["median_man"]
     assert display["岩本町二丁目"]["filter_town"] == "岩本町"
     assert display["一番町"]["priced_count"] == 0
+
+
+def test_town_prices_align_ooaza_listing_names_to_census_stems() -> None:
+    payload = {
+        "snapshot_date": "2026-10-15",
+        "listing_count": 1,
+        "configs": [
+            {
+                "name": "日野市 中古マンション",
+                "listings": [
+                    {
+                        **_listing("9", 3600, 60.0),
+                        "address": "東京都日野市新井３",
+                    }
+                ],
+            }
+        ],
+    }
+    rows = aggregate_town_unit_prices(listings_from_index(build_listings_index(payload)), "日野市")
+    by_town = {row["town"]: row for row in rows}
+    assert "大字新井" in by_town
+    assert "新井" not in by_town
+    display = resolve_town_display_stats(rows, ["大字新井"])
+    assert display["大字新井"]["priced_count"] == 1
+    assert display["大字新井"]["filter_town"] == "大字新井"

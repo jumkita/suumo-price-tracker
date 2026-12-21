@@ -84,4 +84,29 @@ def test_town_map_svg_paints_chomes_with_parent_town_price() -> None:
     assert "780万円/坪" in svg
     assert svg.count('class="price-map-label price-map-value"') == 1
     assert ">780<" in svg
+    assert 'stroke="#fffdf8" stroke-width="0.6"' not in svg
     assert "中央値坪単価（万円/坪）" in svg
+
+
+def test_town_map_svg_draws_representative_point_for_unmapped_town() -> None:
+    geojson = load_town_geojson("13207")
+    geo_names = [
+        str((feature.get("properties") or {}).get("name") or "")
+        for feature in geojson.get("features") or []
+    ]
+    display = resolve_town_display_stats(
+        [{"town": "代官山", "mean_man": 210.0, "median_man": 205.0, "priced_count": 4}],
+        geo_names,
+    )
+    svg = render_town_map_svg(
+        display,
+        geojson,
+        metric="mean",
+        extra_towns={"代官山": {"mean_man": 210.0, "median_man": 205.0, "priced_count": 4}},
+        label_points={"代官山": (139.359945, 35.717169)},
+    )
+    assert 'data-town="代官山"' in svg
+    assert 'data-filter-town="代官山"' in svg
+    assert "代官山 平均 210万円/坪 / 4件" in svg
+    assert "<circle " in svg
+    assert ">210*<" in svg

@@ -26,6 +26,7 @@
   var selectedWard = "";
   var selectedTown = "";
   var townGeo = {};
+  var townLabelPoints = {};
   var townTable = document.getElementById("town-price-table");
   var townSource = document.getElementById("town-map-source");
   var areaCodes = readAreaCodes();
@@ -193,12 +194,75 @@
     return stem || text;
   }
 
-  function aggregateTowns(prefs, ward) {
+  function foldTownName(name) {
+    return String(name || "")
+      .replace(/ヶ/g, "ケ")
+      .replace(/鶯/g, "鴬")
+      .replace(/濤/g, "涛")
+      .replace(/塚/g, "塚")
+      .replace(/﨑/g, "崎")
+      .replace(/髙/g, "高")
+      .replace(/德/g, "徳")
+      .replace(/簞/g, "箪")
+      .replace(/戶/g, "戸")
+      .replace(/神/g, "神");
+  }
+
+  function geoTownStems(geoNames) {
+    var stems = {};
+    (geoNames || []).forEach(function (name) {
+      var stem = townStem(name);
+      if (stem) stems[foldTownName(stem)] = stem;
+    });
+    return stems;
+  }
+
+  function alignTownToGeo(name, geoStems) {
+    var stem = townStem(name);
+    if (!stem) return "";
+    var folded = geoStems || {};
+    var exact = folded[foldTownName(stem)];
+    if (exact) return exact;
+    if (stem.indexOf("大字") === 0 && stem.length > 2) {
+      if (folded[foldTownName(stem.slice(2))]) return folded[foldTownName(stem.slice(2))];
+    } else if (folded[foldTownName("大字" + stem)]) {
+      return folded[foldTownName("大字" + stem)];
+    }
+    if (stem.slice(-1) === "町" && stem.length > 1) {
+      return folded[foldTownName(stem.slice(0, -1))] || stem;
+    }
+    return folded[foldTownName(stem + "町")] || stem;
+  }
+
+  function extraTownStats(townStats, geoNames) {
+    var geoStems = geoTownStems(geoNames);
+    var extra = {};
+    Object.keys(townStats || {}).forEach(function (town) {
+      var aligned = alignTownToGeo(town, geoStems);
+      if (!aligned || geoStems[foldTownName(aligned)]) return;
+      extra[aligned] = townStats[town];
+    });
+    return extra;
+  }
+
+  function labelPointFor(code, town) {
+    var towns = townLabelPoints[code] || {};
+    if (towns[town]) return towns[town];
+    var folded = foldTownName(town);
+    var keys = Object.keys(towns);
+    for (var i = 0; i < keys.length; i += 1) {
+      if (foldTownName(keys[i]) === folded) return towns[keys[i]];
+    }
+    return null;
+  }
+
+  function aggregateTowns(prefs, ward, geoNames) {
     var grouped = {};
+    var geoStems = geoTownStems(geoNames);
     listings.forEach(function (item) {
       if (item.ward !== ward || !item.town) return;
       if (!listingMatchesPrefs(item, prefs)) return;
-      var key = townStem(item.town);
+      var key = alignTownToGeo(item.town, geoStems);
       if (!key) return;
       if (!grouped[key]) grouped[key] = [];
       if (item.tsubo_man != null) grouped[key].push(item.tsubo_man);
@@ -212,10 +276,11 @@
 
   function resolveTownDisplay(townStats, geoNames) {
     var display = {};
+    var geoStems = geoTownStems(geoNames);
     geoNames.forEach(function (name) {
       if (!name) return;
-      var stem = townStem(name);
-      var stat = townStats[stem] || {};
+      var stem = alignTownToGeo(name, geoStems);
+      var stat = townStats[stem] || townStats[townStem(name)] || {};
       display[name] = {
         priced_count: stat.priced_count || 0,
         mean_man: stat.mean_man == null ? null : stat.mean_man,
@@ -483,7 +548,7 @@
     mapMount.innerHTML = parts.join("");
   }
 
-  function renderTownMap(stats) {
+  function renderTownMap(stats, townStats) {
     if (!mapMount || !selectedWard) return;
     var code = areaCodes[selectedWard] || "";
     var collection = townGeo[code];
@@ -492,6 +557,10 @@
     var height = MAP_HEIGHT;
     var pad = 18;
     var features = collection.features || [];
+    var geoNames = features.map(function (feature) {
+      return (feature.properties || {}).name || "";
+    });
+    var extraTowns = extraTownStats(townStats || {}, geoNames);
     var points = [];
     features.forEach(function (feature) {
       ringsOf(feature.geometry).forEach(function (ring) {
@@ -499,6 +568,10 @@
           points.push(pair);
         });
       });
+    });
+    Object.keys(extraTowns).forEach(function (town) {
+      var pair = labelPointFor(code, town);
+      if (pair) points.push(pair);
     });
     if (!points.length) return;
     var lons = points.map(function (p) { return p[0]; });
@@ -522,6 +595,11 @@
       var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
       if (value != null) values.push(value);
     });
+    Object.keys(extraTowns).forEach(function (town) {
+      var stat = extraTowns[town];
+      var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
+      if (value != null) values.push(value);
+    });
     var vmin = values.length ? Math.min.apply(null, values) : 0;
     var vmax = values.length ? Math.max.apply(null, values) : 1;
     if (vmin === vmax) vmax = vmin + 1;
@@ -531,86 +609,107 @@
         '" role="img" aria-label="' + escapeHtml(selectedWard) + 'の町坪単価マップ" style="width:100%;height:auto;max-width:760px">',
       '<rect x="0" y="0" width="' + width + '" height="' + totalHeight + '" fill="#fffdf8" rx="16"/>',
     ];
-    var labelIndexForTown = {};
-    features.forEach(function (feature, index) {
+    var grouped = {};
+    var groupOrder = [];
+    features.forEach(function (feature) {
       var name = (feature.properties || {}).name || "";
       var stat = stats[name] || {};
-      var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
-      if (value == null) return;
-      var rings = ringsOf(feature.geometry);
-      var xs = [];
-      var ys = [];
-      rings.forEach(function (ring) {
-        ring.forEach(function (pair) {
-          var xy = project(pair[0], pair[1]);
-          xs.push(xy[0]);
-          ys.push(xy[1]);
-        });
-      });
-      if (!xs.length) return;
-      var area = (Math.max.apply(null, xs) - Math.min.apply(null, xs)) *
-        (Math.max.apply(null, ys) - Math.min.apply(null, ys));
-      var stem = stat.label || townStem(name);
-      if (labelIndexForTown[stem] == null || area > labelIndexForTown[stem].area) {
-        labelIndexForTown[stem] = { area: area, index: index };
+      var stem = stat.label || townStem(name) || name;
+      if (!grouped[stem]) {
+        grouped[stem] = [];
+        groupOrder.push(stem);
       }
+      grouped[stem].push(feature);
     });
-    var labeledTowns = {};
-    Object.keys(labelIndexForTown).forEach(function (stem) {
-      labeledTowns[labelIndexForTown[stem].index] = true;
-    });
-    features.forEach(function (feature, index) {
-      var name = (feature.properties || {}).name || "";
-      var stat = stats[name] || {};
-      var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
-      var count = stat.priced_count || 0;
-      var rings = ringsOf(feature.geometry);
-      var path = rings
-        .map(function (ring) {
-          return ring.map(function (pair, ringIndex) {
+    var labels = [];
+    groupOrder.forEach(function (stem) {
+      var townFeatures = grouped[stem];
+      var labelXs = [];
+      var labelYs = [];
+      var labelValue = null;
+      var labelCount = 0;
+      townFeatures.forEach(function (feature) {
+        var name = (feature.properties || {}).name || "";
+        var stat = stats[name] || {};
+        var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
+        var count = stat.priced_count || 0;
+        var rings = ringsOf(feature.geometry);
+        var path = rings
+          .map(function (ring) {
+            return ring.map(function (pair, ringIndex) {
+              var xy = project(pair[0], pair[1]);
+              return (ringIndex ? "L" : "M") + xy[0].toFixed(1) + "," + xy[1].toFixed(1);
+            }).join(" ") + " Z";
+          })
+          .join(" ");
+        var fill = value == null ? NO_DATA_FILL : colorFor(value, vmin, vmax);
+        var townLabel = stat.label || stem || name;
+        var title = townLabel + " " + metricLabel() + " " +
+          (value == null ? "データなし" : Math.round(value) + "万円/坪") + " / " + count + "件";
+        var filterTown = stat.filterTown || townLabel;
+        rings.forEach(function (ring) {
+          ring.forEach(function (pair) {
             var xy = project(pair[0], pair[1]);
-            return (ringIndex ? "L" : "M") + xy[0].toFixed(1) + "," + xy[1].toFixed(1);
-          }).join(" ") + " Z";
-        })
-        .join(" ");
-      var fill = value == null ? NO_DATA_FILL : colorFor(value, vmin, vmax);
-      var townLabel = stat.label || townStem(name) || name;
-      var title = townLabel + " " + metricLabel() + " " +
-        (value == null ? "データなし" : Math.round(value) + "万円/坪") + " / " + count + "件";
-      var xs = [];
-      var ys = [];
-      rings.forEach(function (ring) {
-        ring.forEach(function (pair) {
-          var xy = project(pair[0], pair[1]);
-          xs.push(xy[0]);
-          ys.push(xy[1]);
+            labelXs.push(xy[0]);
+            labelYs.push(xy[1]);
+          });
         });
+        if (value != null) {
+          labelValue = value;
+          labelCount = count;
+        }
+        parts.push(
+          '<g class="price-map-area' + (selectedTown === filterTown ? " is-selected" : "") +
+            '" data-town="' + escapeHtml(name) +
+            '" data-filter-town="' + escapeHtml(filterTown) +
+            '" data-clickable="true"><path d="' + path +
+            '" fill="' + fill + '" stroke="' + fill + '" stroke-width="0.8"><title>' +
+            escapeHtml(title) + "</title></path></g>"
+        );
       });
-      var filterTown = stat.filterTown || townLabel;
-      parts.push(
-        '<g class="price-map-area' + (selectedTown === filterTown ? " is-selected" : "") +
-          '" data-town="' + escapeHtml(name) +
-          '" data-filter-town="' + escapeHtml(filterTown) +
-          '" data-clickable="true"><path d="' + path +
-          '" fill="' + fill + '" stroke="#fffdf8" stroke-width="0.6"><title>' +
-          escapeHtml(title) + "</title></path>"
-      );
-      if (value != null && xs.length && labeledTowns[index]) {
+      if (labelValue != null && labelXs.length) {
         var cx = 0;
         var cy = 0;
-        xs.forEach(function (x) { cx += x; });
-        ys.forEach(function (y) { cy += y; });
-        cx /= xs.length;
-        cy /= ys.length;
-        parts.push(
+        labelXs.forEach(function (x) { cx += x; });
+        labelYs.forEach(function (y) { cy += y; });
+        cx /= labelXs.length;
+        cy /= labelYs.length;
+        labels.push(
           '<text class="price-map-label price-map-value" x="' + cx.toFixed(1) +
             '" y="' + cy.toFixed(1) +
             '" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1a17"' +
             ' stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">' +
-            escapeHtml(valueText(value, count)) + "</text>"
+            escapeHtml(valueText(labelValue, labelCount)) + "</text>"
         );
       }
-      parts.push("</g>");
+    });
+    Object.keys(extraTowns).forEach(function (town) {
+      var pair = labelPointFor(code, town);
+      var stat = extraTowns[town] || {};
+      var value = mapMetric === "median" ? stat.median_man : stat.mean_man;
+      var count = stat.priced_count || 0;
+      if (!pair || value == null) return;
+      var xy = project(pair[0], pair[1]);
+      var title = town + " " + metricLabel() + " " + Math.round(value) + "万円/坪 / " + count + "件";
+      parts.push(
+        '<g class="price-map-area' + (selectedTown === town ? " is-selected" : "") +
+          '" data-town="' + escapeHtml(town) +
+          '" data-filter-town="' + escapeHtml(town) +
+          '" data-clickable="true"><circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) +
+          '" r="11" fill="' + colorFor(value, vmin, vmax) +
+          '" stroke="#1c1a17" stroke-width="0.8"><title>' + escapeHtml(title) +
+          "</title></circle></g>"
+      );
+      labels.push(
+        '<text class="price-map-label price-map-value" x="' + xy[0].toFixed(1) +
+          '" y="' + xy[1].toFixed(1) +
+          '" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1a17"' +
+          ' stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">' +
+          escapeHtml(valueText(value, count)) + "</text>"
+      );
+    });
+    labels.forEach(function (label) {
+      parts.push(label);
     });
     parts.push(legendSvg(values.length ? [vmin, vmax] : null, height));
     parts.push("</svg>");
@@ -643,7 +742,7 @@
     }).join("");
     townTable.innerHTML =
       "<p class=\"sub\">" + escapeHtml(selectedWard) +
-      "の町です。地図の数字は万円/坪です。同じ町の丁目はまとめています。件数の少ない町は参考値です。</p>" +
+      "の町です。地図の数字は万円/坪です。同じ町の丁目はまとめています。2020年境界にない町は代表点に数字を出します。件数の少ない町は参考値です。</p>" +
       "<div class=\"table-wrap\"><table class=\"simple-table\"><thead><tr><th>町</th><th>" +
       escapeHtml(metricLabel()) + "（万円/坪）</th><th>件数</th></tr></thead><tbody>" +
       body + "</tbody></table></div>";
@@ -683,9 +782,9 @@
       var geoNames = (collection.features || []).map(function (feature) {
         return (feature.properties || {}).name || "";
       });
-      var townStats = aggregateTowns(prefs, selectedWard);
+      var townStats = aggregateTowns(prefs, selectedWard, geoNames);
       var displayStats = resolveTownDisplay(townStats, geoNames);
-      renderTownMap(displayStats);
+      renderTownMap(displayStats, townStats);
       renderTownTable(townStats);
       if (selectedTown && townStats[selectedTown]) {
         showDetail(selectedTown, townStats);
@@ -998,11 +1097,15 @@
   Promise.all([
     fetchJson("data/listings_index.json"),
     fetchJson("data/tokyo_municipalities.geojson"),
+    fetchJson("data/town_label_points.json").catch(function () {
+      return { points: {} };
+    }),
   ])
     .then(function (payloads) {
       listings = payloads[0].listings || [];
       snapshotDate = payloads[0].snapshot_date || snapshotDate;
       geojson = payloads[1];
+      townLabelPoints = (payloads[2] && payloads[2].points) || {};
       updateWatchTrails();
       renderWatchlist();
       refreshMap();

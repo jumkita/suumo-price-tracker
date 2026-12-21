@@ -109,7 +109,15 @@ from src.tokyo_map import (
     render_tokyo_map_svg,
     render_town_map_svg,
 )
-from src.town_address import load_town_geojson, same_town, town_key, town_names
+from src.town_address import (
+    align_town_to_geo,
+    geo_town_stems,
+    load_town_geojson,
+    load_town_label_points,
+    town_key,
+    town_names,
+    unmapped_town_rows,
+)
 from src.unit_price import format_unit_price, tsubo_unit_price_man
 from src.ward_stats import (
     LISTINGS_INDEX_NAME,
@@ -408,11 +416,10 @@ def render_visit_banner(
 
 
 def drop_matches_map_town(item: PriceChange, map_town: str) -> bool:
-    listing_town = town_key(
-        item.address,
-        set(town_names(area_code_for(item.ward_name))),
-    )
-    return same_town(listing_town, map_town)
+    names = set(town_names(area_code_for(item.ward_name)))
+    stems = geo_town_stems(names)
+    listing_town = town_key(item.address, names)
+    return align_town_to_geo(listing_town, stems) == align_town_to_geo(map_town, stems)
 
 
 def render_price_map(
@@ -488,10 +495,15 @@ def render_price_map(
                 display_stats,
                 town_geo,
                 metric="median" if map_metric == "中央値" else "mean",
+                extra_towns=unmapped_town_rows(town_rows, geo_names),
+                label_points=load_town_label_points(code),
             )
             st.markdown(town_svg, unsafe_allow_html=True)
             st.caption(TOWN_MAP_SOURCE_NOTE)
-            st.caption("地図の数字は町ごとの万円/坪です。同じ町の丁目はまとめています。")
+            st.caption(
+                "地図の数字は町ごとの万円/坪です。同じ町の丁目はまとめています。"
+                "2020年境界にない町は代表点に数字を出します。"
+            )
         except (OSError, RuntimeError, json.JSONDecodeError):
             st.caption("町の境界を読み込めませんでした。")
         st.dataframe(

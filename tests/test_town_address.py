@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
-from src.town_address import kanji_number, same_town, town_key, town_stem
+from src.town_address import (
+    align_town_to_geo,
+    fold_town_name,
+    kanji_number,
+    lookup_town_label_point,
+    same_town,
+    town_key,
+    town_stem,
+    unmapped_town_rows,
+)
 
 CHIYODA = {
     "岩本町二丁目",
@@ -47,6 +56,46 @@ def test_same_town_matches_chome_to_parent_town() -> None:
     assert same_town("九段南四丁目", "九段南") is True
     assert same_town("岩本町", "神田岩本町") is False
     assert same_town("", "岩本町") is False
+
+
+def test_align_town_to_geo_maps_ooaza_only_when_needed() -> None:
+    hino = {"大字新井", "大字石田", "石田"}
+    assert align_town_to_geo("新井三丁目", hino) == "大字新井"
+    assert align_town_to_geo("石田二丁目", hino) == "石田"
+    assert align_town_to_geo("大字新井", hino) == "大字新井"
+    assert align_town_to_geo("岩本町二丁目", {"岩本町"}) == "岩本町"
+
+
+def test_align_town_to_geo_maps_cho_suffix_only_when_needed() -> None:
+    chofu = {"下布田", "布田"}
+    machida = {"能ケ谷", "金井", "金井町"}
+    assert align_town_to_geo("下布田町", chofu) == "下布田"
+    assert align_town_to_geo("能ケ谷町", machida) == "能ケ谷"
+    assert align_town_to_geo("金井町", machida) == "金井町"
+    assert align_town_to_geo("小野路", {"小野路町"}) == "小野路町"
+
+
+def test_fold_town_name_covers_compatibility_kanji() -> None:
+    assert fold_town_name("金井ヶ丘") == "金井ケ丘"
+    assert fold_town_name("髙島平") == "高島平"
+
+
+def test_unmapped_town_rows_keeps_towns_missing_from_census() -> None:
+    extra = unmapped_town_rows(
+        [
+            {"town": "岩本町", "priced_count": 2, "mean_man": 600.0},
+            {"town": "代官山", "priced_count": 4, "mean_man": 210.0},
+        ],
+        ["岩本町一丁目", "岩本町二丁目"],
+    )
+    assert list(extra) == ["代官山"]
+    assert extra["代官山"]["priced_count"] == 4
+
+
+def test_lookup_town_label_point_folds_kana_variants() -> None:
+    points = {"金井ケ丘": (139.467194, 35.574385)}
+    assert lookup_town_label_point("金井ヶ丘", points) == (139.467194, 35.574385)
+    assert lookup_town_label_point("藤の台", points) is None
 
 
 def test_town_key_folds_kana_and_kanji_variants() -> None:

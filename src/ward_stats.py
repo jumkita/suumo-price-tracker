@@ -10,7 +10,7 @@ from src.buyer_prefs import BuyerPrefs, layout_matches
 from src.listing_display import built_age_years, ward_label
 from src.listing_fields import parse_walk_minutes
 from src.scraper.suumo import listing_key
-from src.town_address import town_key, town_names, town_stem
+from src.town_address import align_town_to_geo, geo_town_stems, town_key, town_names
 from src.unit_price import (
     mean_or_none,
     median_or_none,
@@ -326,11 +326,13 @@ def aggregate_town_unit_prices(
     """Mean and median asking tsubo price for each town in one municipality.
 
     Chome suffixes are dropped so 岩本町一丁目 and 岩本町二丁目 share one price.
+    Listing names are aligned to census stems, including 大字 variants.
     """
+    stems = geo_town_stems(town_names(area_code_for(ward)))
     return _aggregate_unit_prices_by_key(
         listings,
         ward,
-        lambda item: town_stem(item.town),
+        lambda item: align_town_to_geo(item.town, stems),
     )
 
 
@@ -340,11 +342,12 @@ def resolve_town_display_stats(
 ) -> dict[str, dict[str, Any]]:
     """Paint every chome polygon with its parent town price."""
     town_stats = town_stats_map(town_rows)
+    stems = geo_town_stems({name for name in geo_names if name})
     display: dict[str, dict[str, Any]] = {}
     for name in geo_names:
         if not name:
             continue
-        stem = town_stem(name)
+        stem = align_town_to_geo(name, stems)
         stat = town_stats.get(stem) or {}
         priced_count = int(stat.get("priced_count") or 0)
         display[name] = {
