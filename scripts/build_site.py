@@ -492,7 +492,7 @@ def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
     <section class="card" id="price-map" data-snapshot-date="{_attr(snapshot_date)}"
       data-low-sample="{LOW_SAMPLE_COUNT}" data-suspect-pct="{SUSPECT_CHANGE_PCT:.0f}">
       <h2>坪単価マップ</h2>
-      <p class="sub">掲載中の中古マンションの売出坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると町ごとの地図と表が出ます。地図の数字は万円/坪です。同じ町の丁目はまとめています。2020年境界にない町は代表点に数字を出します。町をタップすると値下げ一覧をその町に絞ります。</p>
+      <p class="sub">掲載中の中古マンションの売出坪単価です。希望条件を入れると、条件に合う物件だけで再計算します。区をタップすると町ごとの地図と表が出ます。地図の数字は万円/坪です。町にカーソルを合わせるかタップすると町名が出ます。同じ町の丁目はまとめています。2020年境界にない町は代表点に数字を出します。町をタップすると値下げ一覧をその町に絞ります。</p>
       <div class="map-toolbar" role="group" aria-label="地図の表示切り替え">
         <button type="button" data-map-kind="ward" class="is-active" aria-pressed="true">23区</button>
         <button type="button" data-map-kind="city" aria-pressed="false">市部</button>
@@ -502,7 +502,8 @@ def _map_section(ward_prices: dict | None, snapshot_date: str) -> str:
       </div>
       <p class="map-caption" id="price-map-caption">23区・平均坪単価（万円/坪）／ 希望条件なし</p>
       <div id="price-map-svg">{ward_svg}</div>
-      <p class="sub" id="price-map-detail">地図の数字は万円/坪です。タップすると中央値と件数も出ます。</p>
+      <div id="price-map-tooltip" class="price-map-tooltip" hidden></div>
+      <p class="sub" id="price-map-detail">地図の数字は万円/坪です。町にカーソルを合わせると町名が出ます。タップすると中央値と件数も出ます。</p>
       <div id="town-price-table"></div>
       <p class="sub">{_escape(MAP_BASIS_NOTE)}</p>
       <p class="sub">{_escape(MAP_SOURCE_NOTE)}</p>
@@ -1122,11 +1123,28 @@ def _page_css() -> str:
       font-size: 0.78rem;
       cursor: pointer;
     }
+    #price-map { position: relative; }
     .price-map-svg { width: 100%; height: auto; display: block; }
     .price-map-area { cursor: pointer; }
-    .price-map-area.is-selected path { stroke: #b42318; stroke-width: 2; }
+    .price-map-area:hover path,
+    .price-map-area:hover circle { stroke: #1c1a17; stroke-width: 1.6; }
+    .price-map-area.is-selected path,
+    .price-map-area.is-selected circle { stroke: #b42318; stroke-width: 2; }
     .price-map-label { font-size: 9px; fill: #1c1a17; pointer-events: none; }
     .price-map-value { font-size: 10px; font-weight: 700; }
+    .price-map-tooltip {
+      position: absolute;
+      z-index: 5;
+      max-width: 16rem;
+      pointer-events: none;
+      background: #1c1a17;
+      color: #fffdf8;
+      border-radius: 8px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      box-shadow: 0 6px 18px rgba(28, 26, 23, 0.18);
+    }
     .map-toolbar button.is-active {
       border-color: var(--accent);
       background: var(--accent-soft);

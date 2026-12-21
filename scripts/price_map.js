@@ -29,6 +29,7 @@
   var townLabelPoints = {};
   var townTable = document.getElementById("town-price-table");
   var townSource = document.getElementById("town-map-source");
+  var mapTooltip = document.getElementById("price-map-tooltip");
   var areaCodes = readAreaCodes();
 
   function readAreaCodes() {
@@ -337,6 +338,38 @@
     return String(Math.round(value)) + (pricedCount < lowSampleCount ? "*" : "");
   }
 
+  function townLabelMarkup(cx, cy, stem, value, count, showName) {
+    var valueMarkup = escapeHtml(valueText(value, count));
+    if (!showName) {
+      return (
+        '<text class="price-map-label price-map-value" x="' +
+        cx.toFixed(1) +
+        '" y="' +
+        cy.toFixed(1) +
+        '" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1a17"' +
+        ' stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">' +
+        valueMarkup +
+        "</text>"
+      );
+    }
+    return (
+      '<text class="price-map-label" x="' +
+      cx.toFixed(1) +
+      '" y="' +
+      cy.toFixed(1) +
+      '" text-anchor="middle" font-size="9" fill="#1c1a17" stroke="#fffdf8" stroke-width="2.5"' +
+      ' stroke-linejoin="round" paint-order="stroke"><tspan x="' +
+      cx.toFixed(1) +
+      '" dy="-0.35em">' +
+      escapeHtml(stem) +
+      '</tspan><tspan class="price-map-value" x="' +
+      cx.toFixed(1) +
+      '" dy="1.15em" font-size="10" font-weight="700">' +
+      valueMarkup +
+      "</tspan></text>"
+    );
+  }
+
   function legendSvg(range, top) {
     var barX = 24;
     var barW = 160;
@@ -499,13 +532,13 @@
           escapeHtml(name) +
           '" data-clickable="' +
           (monitored ? "true" : "false") +
+          '" data-map-title="' +
+          escapeHtml(title) +
           '"><path d="' +
           path +
           '" fill="' +
           fill +
-          '" stroke="#fffdf8" stroke-width="1.1"><title>' +
-          escapeHtml(title) +
-          "</title></path>"
+          '" stroke="#fffdf8" stroke-width="1.1"></path>'
       );
       if (monitored) {
         var rings = ringsOf(feature.geometry);
@@ -628,6 +661,7 @@
       var labelYs = [];
       var labelValue = null;
       var labelCount = 0;
+      var groupFilter = stem;
       townFeatures.forEach(function (feature) {
         var name = (feature.properties || {}).name || "";
         var stat = stats[name] || {};
@@ -647,6 +681,7 @@
         var title = townLabel + " " + metricLabel() + " " +
           (value == null ? "データなし" : Math.round(value) + "万円/坪") + " / " + count + "件";
         var filterTown = stat.filterTown || townLabel;
+        groupFilter = filterTown || groupFilter;
         rings.forEach(function (ring) {
           ring.forEach(function (pair) {
             var xy = project(pair[0], pair[1]);
@@ -662,9 +697,9 @@
           '<g class="price-map-area' + (selectedTown === filterTown ? " is-selected" : "") +
             '" data-town="' + escapeHtml(name) +
             '" data-filter-town="' + escapeHtml(filterTown) +
-            '" data-clickable="true"><path d="' + path +
-            '" fill="' + fill + '" stroke="' + fill + '" stroke-width="0.8"><title>' +
-            escapeHtml(title) + "</title></path></g>"
+            '" data-clickable="true" data-map-title="' + escapeHtml(title) +
+            '"><path d="' + path +
+            '" fill="' + fill + '" stroke="' + fill + '" stroke-width="0.8"></path></g>'
         );
       });
       if (labelValue != null && labelXs.length) {
@@ -675,11 +710,14 @@
         cx /= labelXs.length;
         cy /= labelYs.length;
         labels.push(
-          '<text class="price-map-label price-map-value" x="' + cx.toFixed(1) +
-            '" y="' + cy.toFixed(1) +
-            '" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1a17"' +
-            ' stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">' +
-            escapeHtml(valueText(labelValue, labelCount)) + "</text>"
+          townLabelMarkup(
+            cx,
+            cy,
+            stem,
+            labelValue,
+            labelCount,
+            selectedTown === stem || selectedTown === groupFilter
+          )
         );
       }
     });
@@ -695,17 +733,13 @@
         '<g class="price-map-area' + (selectedTown === town ? " is-selected" : "") +
           '" data-town="' + escapeHtml(town) +
           '" data-filter-town="' + escapeHtml(town) +
-          '" data-clickable="true"><circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) +
+          '" data-clickable="true" data-map-title="' + escapeHtml(title) +
+          '"><circle cx="' + xy[0].toFixed(1) + '" cy="' + xy[1].toFixed(1) +
           '" r="11" fill="' + colorFor(value, vmin, vmax) +
-          '" stroke="#1c1a17" stroke-width="0.8"><title>' + escapeHtml(title) +
-          "</title></circle></g>"
+          '" stroke="#1c1a17" stroke-width="0.8"></circle></g>'
       );
       labels.push(
-        '<text class="price-map-label price-map-value" x="' + xy[0].toFixed(1) +
-          '" y="' + xy[1].toFixed(1) +
-          '" text-anchor="middle" font-size="10" font-weight="700" fill="#1c1a17"' +
-          ' stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke">' +
-          escapeHtml(valueText(value, count)) + "</text>"
+        townLabelMarkup(xy[0], xy[1], town, value, count, selectedTown === town)
       );
     });
     labels.forEach(function (label) {
@@ -742,7 +776,7 @@
     }).join("");
     townTable.innerHTML =
       "<p class=\"sub\">" + escapeHtml(selectedWard) +
-      "の町です。地図の数字は万円/坪です。同じ町の丁目はまとめています。2020年境界にない町は代表点に数字を出します。件数の少ない町は参考値です。</p>" +
+      "の町です。地図の数字は万円/坪です。町にカーソルを合わせるかタップすると町名が出ます。同じ町の丁目はまとめています。2020年境界にない町は代表点に数字を出します。件数の少ない町は参考値です。</p>" +
       "<div class=\"table-wrap\"><table class=\"simple-table\"><thead><tr><th>町</th><th>" +
       escapeHtml(metricLabel()) + "（万円/坪）</th><th>件数</th></tr></thead><tbody>" +
       body + "</tbody></table></div>";
@@ -769,10 +803,11 @@
 
   function resetMapDetail() {
     if (!mapDetail) return;
-    mapDetail.textContent = "地図の数字は万円/坪です。タップすると中央値と件数も出ます。";
+    mapDetail.textContent = "地図の数字は万円/坪です。町にカーソルを合わせると町名が出ます。タップすると中央値と件数も出ます。";
   }
 
   function refreshMap() {
+    hideMapTooltip();
     var prefs = currentPrefs();
     var stats = aggregate(prefs);
     syncToolbar();
@@ -1083,6 +1118,59 @@
       resetMapDetail();
       document.dispatchEvent(new CustomEvent("suumo-map-ward", { detail: { ward: "", town: "" } }));
       refreshMap();
+    });
+  }
+
+  function hideMapTooltip() {
+    if (!mapTooltip) return;
+    mapTooltip.hidden = true;
+    mapTooltip.textContent = "";
+  }
+
+  function mapAreaTitle(area) {
+    var titled = area.getAttribute("data-map-title");
+    if (titled) return titled;
+    var titleNode = area.querySelector("title");
+    return titleNode ? titleNode.textContent || "" : "";
+  }
+
+  function showMapTooltip(area, event) {
+    if (!mapTooltip || !mapRoot) return;
+    var text = mapAreaTitle(area);
+    if (!text) {
+      hideMapTooltip();
+      return;
+    }
+    mapTooltip.hidden = false;
+    mapTooltip.textContent = text;
+    var rootBox = mapRoot.getBoundingClientRect();
+    var tipBox = mapTooltip.getBoundingClientRect();
+    var left = event.clientX - rootBox.left + 12;
+    var top = event.clientY - rootBox.top + 12;
+    if (left + tipBox.width > rootBox.width - 8) {
+      left = event.clientX - rootBox.left - tipBox.width - 8;
+    }
+    if (top + tipBox.height > rootBox.height - 8) {
+      top = event.clientY - rootBox.top - tipBox.height - 8;
+    }
+    mapTooltip.style.left = Math.max(8, left) + "px";
+    mapTooltip.style.top = Math.max(8, top) + "px";
+  }
+
+  if (mapMount) {
+    mapMount.addEventListener("pointermove", function (event) {
+      var area = event.target.closest(".price-map-area");
+      if (!area || !mapMount.contains(area)) {
+        hideMapTooltip();
+        return;
+      }
+      showMapTooltip(area, event);
+    });
+    mapMount.addEventListener("pointerleave", hideMapTooltip);
+    mapMount.addEventListener("pointerdown", function (event) {
+      var area = event.target.closest(".price-map-area");
+      if (!area || !mapMount.contains(area)) return;
+      showMapTooltip(area, event);
     });
   }
 

@@ -168,6 +168,8 @@ def test_build_site_writes_index(tmp_path: Path) -> None:
     assert "成約価格ではありません" in html
     assert 'aria-pressed="true"' in html
     assert 'id="price-map-caption"' in html
+    assert 'id="price-map-tooltip"' in html
+    assert "町名が出ます" in html
     assert 'id="town-price-table"' in html
     assert "売出と取引の坪単価" in html
     assert "取引価格データはまだありません。" in html

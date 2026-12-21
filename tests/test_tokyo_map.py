@@ -81,11 +81,29 @@ def test_town_map_svg_paints_chomes_with_parent_town_price() -> None:
     assert 'data-town="岩本町二丁目"' in svg
     assert 'data-filter-town="岩本町"' in svg
     assert "岩本町 中央値 780万円/坪" in svg
+    assert 'data-map-title="岩本町 中央値 780万円/坪 / 24件"' in svg
     assert "780万円/坪" in svg
     assert svg.count('class="price-map-label price-map-value"') == 1
     assert ">780<" in svg
+    assert ">岩本町</tspan>" not in svg
     assert 'stroke="#fffdf8" stroke-width="0.6"' not in svg
     assert "中央値坪単価（万円/坪）" in svg
+
+
+def test_town_map_svg_shows_selected_town_name() -> None:
+    geojson = load_town_geojson("13101")
+    geo_names = [
+        str((feature.get("properties") or {}).get("name") or "")
+        for feature in geojson.get("features") or []
+    ]
+    display = resolve_town_display_stats(
+        [{"town": "岩本町", "mean_man": 800.0, "median_man": 780.0, "priced_count": 24}],
+        geo_names,
+    )
+    svg = render_town_map_svg(display, geojson, metric="median", selected_town="岩本町")
+    assert ">岩本町</tspan>" in svg
+    assert ">780<" in svg
+    assert 'class="price-map-area is-selected"' in svg
 
 
 def test_town_map_svg_draws_representative_point_for_unmapped_town() -> None:
@@ -110,3 +128,12 @@ def test_town_map_svg_draws_representative_point_for_unmapped_town() -> None:
     assert "代官山 平均 210万円/坪 / 4件" in svg
     assert "<circle " in svg
     assert ">210*<" in svg
+    selected = render_town_map_svg(
+        display,
+        geojson,
+        metric="mean",
+        extra_towns={"代官山": {"mean_man": 210.0, "median_man": 205.0, "priced_count": 4}},
+        label_points={"代官山": (139.359945, 35.717169)},
+        selected_town="代官山",
+    )
+    assert ">代官山</tspan>" in selected

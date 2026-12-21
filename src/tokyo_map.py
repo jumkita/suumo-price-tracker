@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import math
 from pathlib import Path
@@ -178,6 +179,36 @@ def map_value_text(value: float | None, priced_count: int) -> str:
     return f"{value:.0f}{marker}"
 
 
+def _escape(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+def _town_label_markup(
+    stem: str,
+    value: float,
+    count: int,
+    cx: float,
+    cy: float,
+    *,
+    show_name: bool,
+) -> str:
+    value_text = map_value_text(value, count)
+    if not show_name:
+        return (
+            f'<text class="price-map-label price-map-value" x="{cx:.1f}" y="{cy:.1f}" '
+            f'text-anchor="middle" font-size="{VALUE_FONT_SIZE}" font-weight="700" '
+            f'fill="#1c1a17" {LABEL_HALO_ATTRS}>{value_text}</text>'
+        )
+    return (
+        f'<text class="price-map-label" x="{cx:.1f}" y="{cy:.1f}" text-anchor="middle" '
+        f'font-size="{LABEL_FONT_SIZE}" fill="#1c1a17" {LABEL_HALO_ATTRS}>'
+        f'<tspan x="{cx:.1f}" dy="-0.35em">{_escape(stem)}</tspan>'
+        f'<tspan class="price-map-value" x="{cx:.1f}" dy="1.15em" '
+        f'font-size="{VALUE_FONT_SIZE}" font-weight="700">{value_text}</tspan>'
+        f"</text>"
+    )
+
+
 def _legend_svg(value_range: tuple[float, float] | None, metric: str, *, top: int) -> str:
     low = "#{:02x}{:02x}{:02x}".format(*LOW_FILL)
     high = "#{:02x}{:02x}{:02x}".format(*HIGH_FILL)
@@ -261,10 +292,10 @@ def render_tokyo_map_svg(
         title = f"{name} {metric_label} {label} / {count}件"
         clickable = "true" if monitored else "false"
         parts.append(
-            f'<g class="price-map-area" data-ward="{name}" data-kind="{classify_tokyo_area(name)}" '
-            f'data-clickable="{clickable}">'
+            f'<g class="price-map-area" data-ward="{_escape(name)}" data-kind="{classify_tokyo_area(name)}" '
+            f'data-clickable="{clickable}" data-map-title="{_escape(title)}">'
             f'<path d="{path}" fill="{fill}" stroke="#fffdf8" stroke-width="1.1">'
-            f"<title>{title}</title></path>"
+            f"<title>{_escape(title)}</title></path>"
         )
         if monitored:
             short = name.replace("市", "").replace("区", "")
@@ -292,6 +323,7 @@ def render_town_map_svg(
     height: int = SVG_HEIGHT,
     extra_towns: dict[str, dict[str, Any]] | None = None,
     label_points: dict[str, tuple[float, float]] | None = None,
+    selected_town: str = "",
 ) -> str:
     """Choropleth of one municipality. Chomes of the same town share fill, border, and one label."""
     features = list(geojson.get("features") or [])
@@ -339,6 +371,7 @@ def render_town_map_svg(
         label_stat = town_stats.get(str((label_feature.get("properties") or {}).get("name") or "")) or {}
         label_value = _value_for_stat(label_stat, metric)
         label_count = int(label_stat.get("priced_count") or 0)
+        group_filter = stem
         for feature in town_features:
             name = str((feature.get("properties") or {}).get("name") or "")
             stat = town_stats.get(name)
@@ -350,19 +383,28 @@ def render_town_map_svg(
             price_label = format_unit_price(value) if value is not None else "データなし"
             title = f"{town_label} {metric_label} {price_label} / {count}件"
             filter_town = str((stat or {}).get("filter_town") or town_label)
+            group_filter = filter_town or group_filter
+            selected = selected_town in {stem, filter_town, town_label}
+            selected_class = " is-selected" if selected else ""
             parts.append(
-                f'<g class="price-map-area" data-town="{name}" data-filter-town="{filter_town}" '
-                f'data-clickable="true">'
+                f'<g class="price-map-area{selected_class}" data-town="{_escape(name)}" '
+                f'data-filter-town="{_escape(filter_town)}" data-clickable="true" '
+                f'data-map-title="{_escape(title)}">'
                 f'<path d="{path}" fill="{fill}" stroke="{fill}" stroke-width="0.8">'
-                f"<title>{title}</title></path>"
+                f"<title>{_escape(title)}</title></path>"
             )
             parts.append("</g>")
         if label_value is not None:
             cx, cy = _features_centroid(town_features, project)
             labels.append(
-                f'<text class="price-map-label price-map-value" x="{cx:.1f}" y="{cy:.1f}" '
-                f'text-anchor="middle" font-size="{VALUE_FONT_SIZE}" font-weight="700" '
-                f'fill="#1c1a17" {LABEL_HALO_ATTRS}>{map_value_text(label_value, label_count)}</text>'
+                _town_label_markup(
+                    stem,
+                    label_value,
+                    label_count,
+                    cx,
+                    cy,
+                    show_name=selected_town in {stem, group_filter},
+                )
             )
     for town, stat in extra_towns.items():
         pair = lookup_town_label_point(town, label_points)
@@ -374,17 +416,18 @@ def render_town_map_svg(
         cx, cy = project(pair[0], pair[1])
         price_label = format_unit_price(value)
         title = f"{town} {metric_label} {price_label} / {count}件"
+        selected = selected_town == town
+        selected_class = " is-selected" if selected else ""
         parts.append(
-            f'<g class="price-map-area" data-town="{town}" data-filter-town="{town}" '
-            f'data-clickable="true">'
+            f'<g class="price-map-area{selected_class}" data-town="{_escape(town)}" '
+            f'data-filter-town="{_escape(town)}" data-clickable="true" '
+            f'data-map-title="{_escape(title)}">'
             f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="11" fill="{fill}" stroke="#1c1a17" '
-            f'stroke-width="0.8"><title>{title}</title></circle>'
+            f'stroke-width="0.8"><title>{_escape(title)}</title></circle>'
             "</g>"
         )
         labels.append(
-            f'<text class="price-map-label price-map-value" x="{cx:.1f}" y="{cy:.1f}" '
-            f'text-anchor="middle" font-size="{VALUE_FONT_SIZE}" font-weight="700" '
-            f'fill="#1c1a17" {LABEL_HALO_ATTRS}>{map_value_text(value, count)}</text>'
+            _town_label_markup(town, value, count, cx, cy, show_name=selected)
         )
     parts.extend(labels)
     parts.append(_legend_svg((vmin, vmax) if values else None, metric, top=height))

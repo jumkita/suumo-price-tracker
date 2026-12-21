@@ -491,18 +491,23 @@ def render_price_map(
     display_stats = resolve_town_display_stats(town_rows, geo_names)
     if town_geo is not None:
         try:
+            stored_town = st.session_state.get(f"map_town_{map_ward}", ALL_LABEL)
+            selected_town = "" if stored_town == ALL_LABEL else str(stored_town)
             town_svg = render_town_map_svg(
                 display_stats,
                 town_geo,
                 metric="median" if map_metric == "中央値" else "mean",
                 extra_towns=unmapped_town_rows(town_rows, geo_names),
                 label_points=load_town_label_points(code),
+                selected_town=selected_town,
             )
             st.markdown(town_svg, unsafe_allow_html=True)
             st.caption(TOWN_MAP_SOURCE_NOTE)
             st.caption(
                 "地図の数字は町ごとの万円/坪です。同じ町の丁目はまとめています。"
                 "2020年境界にない町は代表点に数字を出します。"
+                "町にカーソルを合わせると町名が出ます。"
+                "値下げ一覧の町を選ぶと、その町名を地図に出します。"
             )
         except (OSError, RuntimeError, json.JSONDecodeError):
             st.caption("町の境界を読み込めませんでした。")
