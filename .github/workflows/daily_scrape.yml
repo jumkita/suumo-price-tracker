@@ -24,6 +24,9 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history is required to rebase onto origin/main before push.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -131,4 +134,5 @@ jobs:
           fi
 
           git commit -m "chore: Update daily SUUMO prices ${TODAY_JST} [automated]"
-          git push
+          # origin/main may have moved during the long scrape. Rebase, then push.
+          python scripts/push_with_rebase.py --remote origin --branch "${GITHUB_REF_NAME}"

@@ -127,7 +127,7 @@ GitHub Actions はクラウド上で動きます。Note はクラウドブラウ
 
 ### GitHub Actions
 
-- `Daily SUUMO Price Scrape`: 毎日 **06:30 JST 目安**にスクレイピングし、Note 記事を書いたあと、secret があれば下書き保存まで試します（遅延は許容）。下書き保存の失敗では価格JSONの commit を止めません
+- `Daily SUUMO Price Scrape`: 毎日 **06:30 JST 目安**にスクレイピングし、Note 記事を書いたあと、secret があれば下書き保存まで試します（遅延は許容）。下書き保存の失敗では価格JSONの commit を止めません。スクレイプ中に `origin/main` が進んでいた場合は、force push せず rebase してから push します
 - `Deploy GitHub Pages`: 公開サイトを更新
 - 監視は23区+26市で最大49エリア。`max_pages` は区と同じ50。ジョブ制限は180分です
 
