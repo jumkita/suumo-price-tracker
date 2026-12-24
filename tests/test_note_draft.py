@@ -13,9 +13,11 @@ from src.note_article import (
     ARTICLE_CHAR_MAX,
     ARTICLE_CHAR_MIN,
     AUTHOR_PLACEHOLDER,
+    AUTHOR_PLACEHOLDER_NOTE,
     BANNED_PHRASES,
     article_constraint_errors,
     count_article_chars,
+    seismic_article_label,
 )
 from src.note_competitors import pick_direct_competitor, competitor_from_raw
 from src.note_detail import parse_listing_detail_html
@@ -102,13 +104,18 @@ def test_count_article_chars_ignores_whitespace() -> None:
 
 def test_template_keeps_user_rules() -> None:
     text = TEMPLATE_PATH.read_text(encoding="utf-8")
-    assert "マンションDD記事テンプレート（Cursor自動生成用）" in text
+    assert "マンションDD記事テンプレート（Cursor自動生成用・note最適化V2）" in text
     assert "2,000〜2,500文字" in text
     assert "重複の禁止" in text
     assert "入力データ内に同条件の直接競合なし" in text
     assert AUTHOR_PLACEHOLDER in text
+    assert AUTHOR_PLACEHOLDER_NOTE in text
     assert "確認できたこと" in text
     assert "追う／条件付きで追う／追わない" in text
+    assert "Markdownの表" in text
+    assert "| --- |" not in text
+    assert "新耐震基準" in text
+    assert "深さは記事側で作らない" in text
 
 
 def test_funabori_article_meets_template_constraints() -> None:
@@ -117,9 +124,16 @@ def test_funabori_article_meets_template_constraints() -> None:
     assert ARTICLE_CHAR_MIN <= count <= ARTICLE_CHAR_MAX
     assert article_constraint_errors(text) == []
     assert AUTHOR_PLACEHOLDER in text
+    assert AUTHOR_PLACEHOLDER_NOTE in text
     assert "クレストフォルム船堀" in text
     assert "条件付きで追う" in text
     assert "内見してから" not in text
+    assert "## 結論：この値段で追う価値はあるか" in text
+    assert "## 1. なぜこの値段か（Price + Deal）" in text
+    assert "## 短い前提" not in text
+    assert "| --- |" not in text
+    assert "新耐震基準" in text
+    assert "自治体のハザードマップ（洪水・高潮等の浸水想定確認）" in text
     for phrase in BANNED_PHRASES:
         assert phrase not in text
     assert "値下げ176" not in text
@@ -249,10 +263,16 @@ def test_default_draft_covers_only_rank_one_highlight() -> None:
     assert "値下げ:" not in draft.markdown
     assert "継続掲載" not in draft.markdown
     assert AUTHOR_PLACEHOLDER in draft.markdown
+    assert AUTHOR_PLACEHOLDER_NOTE in draft.markdown
     for phrase in BANNED_PHRASES:
         assert phrase not in draft.markdown
     assert "スコアカード" in draft.markdown
+    assert "## 結論：この値段で追う価値はあるか" in draft.markdown
+    assert "| --- |" not in draft.markdown
+    assert "* **総合：" in draft.markdown
+    assert "新耐震基準" in draft.markdown
     assert "クレストフォルム" not in draft.markdown
+    assert article_constraint_errors(draft.markdown) == []
 
 
 def test_switching_property_id_rebuilds_one_listing_draft() -> None:
@@ -354,3 +374,13 @@ def test_write_note_files_keeps_dated_copies(tmp_path) -> None:
     assert payload["candidates"][0]["name"] == "テストマンション1"
     assert payload["copy_md_path"] == "data/published/note_draft.md"
     assert payload["dated_md_path"] == "data/published/note_draft_2026-09-08.md"
+    assert "| --- |" not in body
+    assert "## 結論：この値段で追う価値はあるか" in body
+
+
+def test_seismic_article_label_follows_v2_wording() -> None:
+    assert seismic_article_label("2002年9月") == "新耐震基準"
+    assert seismic_article_label("1984年") == "新耐震基準"
+    assert seismic_article_label("1982年6月") == "新耐震の目安（確認済証の日付を要確認）"
+    assert seismic_article_label("1981年") == "新耐震の目安（確認済証の日付を要確認）"
+    assert seismic_article_label("1980年3月") == "旧耐震"

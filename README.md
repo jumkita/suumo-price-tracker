@@ -66,7 +66,7 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 - `data/published/note_draft_YYYY-MM-DD.md`
 - `data/published/note_draft_YYYY-MM-DD.json`
 
-記事の型は `data/published/note_dd_template.md` です。著者コメント枠は公開前に手で追記します。日次生成は掲載と入力データにある事実でテンプレートを埋め、入力にない競合名や数字は作りません。
+記事の型は `data/published/note_dd_template.md`（note最適化V2）です。スコアカードと競合比較は表ではなく箇条書きです。著者コメント枠は公開前に手で追記します。日次生成は掲載と入力データにある事実でテンプレートを埋め、入力にない競合名や数字は作りません。
 
 ## クラウド自動更新
 

@@ -43,7 +43,7 @@ from src.ward_stats import LISTINGS_INDEX_NAME, build_listings_index, listings_f
 
 NOTE_JSON_NAME = "note_draft.json"
 NOTE_MD_NAME = "note_draft.md"
-NOTE_SCHEMA_VERSION = 3
+NOTE_SCHEMA_VERSION = 4
 DETAIL_FETCH_INTERVAL_SEC = 2.0
 COPY_MD_PATH = "data/published/note_draft.md"
 COPY_JSON_PATH = "data/published/note_draft.json"
