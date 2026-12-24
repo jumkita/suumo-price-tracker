@@ -9,10 +9,18 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.daily_insight import previous_payload
+from src.citywide import compare_citywide
+from src.daily_insight import TOP_DROP_COUNT, previous_payload
 from src.db import init_db
+from src.diff import drop_rate_pct, format_drop_rate, select_highlight_drops
 from src.history import load_daily_payload
-from src.note_draft import NOTE_JSON_NAME, build_note_draft, load_note_draft, rebuild_note_from_publish_dir
+from src.listing_display import ward_label
+from src.note_draft import (
+    NOTE_JSON_NAME,
+    build_drop_context,
+    build_note_draft,
+    load_note_draft,
+)
 
 PUBLISH_DIR = ROOT / "data" / "published"
 
@@ -22,7 +30,7 @@ init_db()
 st.title("Note下書き")
 st.caption(
     "Note への自動投稿はしません。"
-    "下書きをコピーして Note の編集画面に貼り付けてください。"
+    "1物件のデューデリ下書きをコピーして Note の編集画面に貼り付けてください。"
 )
 
 current = load_daily_payload(PUBLISH_DIR / "daily_prices.json")
@@ -30,17 +38,59 @@ if current is None:
     st.info("公開データがありません。ダッシュボードで「最新データを読み込み」を実行してください。")
     st.stop()
 
+snapshot_date = str(current.get("snapshot_date") or "")
+previous = previous_payload(PUBLISH_DIR, snapshot_date)
+comparison = compare_citywide(current, previous)
+highlights = (
+    select_highlight_drops(comparison.drops, TOP_DROP_COUNT) if comparison is not None else []
+)
+
+selected_property_id = ""
+if highlights:
+    labels: list[str] = []
+    id_by_label: dict[str, str] = {}
+    for rank, item in enumerate(highlights, start=1):
+        label = (
+            f"{rank}. {ward_label(item.ward_name)} {item.name}"
+            f"（{format_drop_rate(drop_rate_pct(item))}）"
+        )
+        labels.append(label)
+        id_by_label[label] = item.property_id
+    selected_label = st.selectbox(
+        "市況の注目から物件を選ぶ（既定は値下げ率1位）",
+        labels,
+        index=0,
+    )
+    selected_property_id = id_by_label[str(selected_label)]
+else:
+    st.info("注目できる値下げがないため、物件を選ぶ一覧は出していません。")
+
 stored = load_note_draft(PUBLISH_DIR)
-if stored is not None and stored.snapshot_date == str(current.get("snapshot_date") or ""):
+default_property_id = highlights[0].property_id if highlights else ""
+use_stored = (
+    stored is not None
+    and stored.snapshot_date == snapshot_date
+    and stored.selected_property_id == default_property_id
+    and selected_property_id == default_property_id
+)
+
+if use_stored and stored is not None:
     draft = stored
 else:
+    cache_key = f"note_drop_context_{snapshot_date}"
+    if cache_key not in st.session_state:
+        with st.spinner("価格履歴と相場を読み込んでいます…"):
+            st.session_state[cache_key] = build_drop_context(PUBLISH_DIR, current)
+    context = st.session_state[cache_key]
     with st.spinner("下書きを生成しています…"):
-        rebuilt = rebuild_note_from_publish_dir(PUBLISH_DIR)
-        if rebuilt is not None:
-            draft = rebuilt
-        else:
-            previous = previous_payload(PUBLISH_DIR, str(current.get("snapshot_date") or ""))
-            draft = build_note_draft(current, previous, publish_dir=PUBLISH_DIR)
+        draft = build_note_draft(
+            current,
+            previous,
+            publish_dir=PUBLISH_DIR,
+            context=context,
+            comparison=comparison,
+            property_id=selected_property_id or None,
+        )
 
 if not (PUBLISH_DIR / NOTE_JSON_NAME).exists():
     st.info(
@@ -48,10 +98,21 @@ if not (PUBLISH_DIR / NOTE_JSON_NAME).exists():
         "日次Actions更新後は data/published/note_draft.json が同梱されます。"
     )
 
+if highlights:
+    st.caption(
+        f"候補は市況の注目（値下げ率順・最大{TOP_DROP_COUNT}件）です。"
+        "記事本文は選んだ1物件だけを扱います。"
+    )
+
 st.subheader("推奨タイトル")
 st.code(draft.title, language=None)
 
 st.subheader("本文（Markdown）")
 st.code(draft.markdown, language="markdown")
-st.write(f"文字数: {len(draft.markdown)} / 注目物件: {draft.highlight_count}件")
-st.caption("タイトルと本文を選択してコピーし、Note の新規記事に貼り付けてください。")
+selected_name = next(
+    (item.name for item in highlights if item.property_id == draft.selected_property_id),
+    "",
+)
+count_text = f"対象物件: {selected_name}" if selected_name else "対象物件: なし"
+st.write(f"文字数: {len(draft.markdown)} / {count_text}")
+st.caption("タイトルと本文を選択してコピーし、Note の新規記事に貼り付けてください。自動投稿はしません。")
