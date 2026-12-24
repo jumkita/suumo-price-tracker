@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-23",
+  "result": "skipped_no_cookie",
+  "reason": "NOTE_SESSION_COOKIE が未設定のため、Noteへの下書き保存を省略しました",
+  "title": "【エクセレント船堀 6490万円】船堀徒歩6分・3LDK。条件付きで追う。",
+  "content_sha256": "7d7842e81125403d22e1418eebad687dbf7202a8a944bb22757282aaf9f1e26f",
+  "note_id": "",
+  "note_key": "",
+  "edit_url": "",
+  "posted_at": "",
+  "publish": false,
+  "remaining_manual_steps": [
+    "著者コメントを追記する",
+    "内容を確認してから Note 上で公開する"
+  ]
+}

@@ -44,6 +44,12 @@ jobs:
       - name: Export published JSON
         run: python scripts/export_published.py
 
+      - name: Save Note draft (optional, never publish)
+        continue-on-error: true
+        env:
+          NOTE_SESSION_COOKIE: ${{ secrets.NOTE_SESSION_COOKIE }}
+        run: python scripts/post_note_draft.py
+
       - name: Scrape new-condo asking prices
         continue-on-error: true
         run: python scripts/scrape_new_condos.py --interval "${REQUEST_INTERVAL}"
@@ -107,6 +113,9 @@ jobs:
           git add data/published/note_draft_*.json
           git add data/published/note_draft_*.md
           # Keep every dated Note article. Never delete previous days.
+          if [ -f data/published/note_post_status.json ]; then
+            git add data/published/note_post_status.json
+          fi
 
           echo "=== staged ==="
           git diff --staged --name-only

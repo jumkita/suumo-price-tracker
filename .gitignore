@@ -8,6 +8,9 @@ data/local_watch.json
 data/logs/
 data/scrape_*.log
 .streamlit/secrets.toml
+.env
+.env.*
+!.env.example
 *.log
 site/index.html
 site/data/

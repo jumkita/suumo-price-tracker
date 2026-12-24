@@ -46,20 +46,28 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 1. ダッシュボードの **「最新データを読み込み」** でクラウドJSONを取込
 2. 希望条件を入れて「あなたの注目」と値下げ一覧を確認（文字検索・1000万円/徒歩/面積/掲載日数/値下げ回数/相場比の絞り込み、昇順降順）。坪単価マップ、エリア別の相場表、推移、お気に入り、要確認の価格変動、新規掲載、掲載終了も同じ画面に出ます
 3. X投稿下書きで投稿文をコピー
-4. Note下書きで、その日の記事タイトルと本文をコピーする。毎日のコピー元は `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。自動投稿はしません。既定は値下げ率1位
+4. Note下書きで、その日の記事タイトルと本文を確認する。毎日のコピー元は `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。Note へは下書き保存まで自動化し、公開はしません。既定は値下げ率1位
 
 初回表示と、日付別JSON（`daily_prices_YYYY-MM-DD.json`）が増えたり書き換わったりした直後は、過去の価格履歴の読み込みに1〜2分ほどかかることがあります（約100日分・手元PCで計測）。それ以外の操作や5分ごとの自動更新では、読み込み結果を使い回します。
 
 期待結果: 公開ページと同じ日付なら、最新件数・値下げ件数・新規掲載・掲載終了の件数が公開ページと一致します。各指標の意味は「[指標の見方](#指標の見方)」を参照してください。
 
-## Note記事のコピー
+## Note記事と下書き保存
 
-毎日作る記事のコピー元は次です。Note への自動投稿はしません。
+毎日の流れは次です。GitHub Actions がバックグラウンドで動くので、PCの前にいる必要はありません。
+
+1. SUUMO をスクレイプする
+2. `data/published/note_draft.md` と `note_draft.json` を書く
+3. 設定済みなら Note に **下書き保存だけ** する
+4. 価格JSONと記事、下書き保存の結果を commit する
+
+記事のコピー元は次です。下書き保存に失敗しても、これらのファイルは残します。
 
 - 手元の本文: `data/published/note_draft.md`
 - 手元のJSON: `data/published/note_draft.json`
+- 下書き保存の結果: `data/published/note_post_status.json`
 - GitHub: https://github.com/jumkita/suumo-price-tracker/blob/main/data/published/note_draft.md
-- Streamlit の **Note下書き** 画面。タイトルと本文をまとめてコピーできます
+- Streamlit の **Note下書き** 画面。保存結果と、失敗時のコピー用本文が出ます
 
 日付別の記事は上書きせず残します。
 
@@ -68,11 +76,58 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 
 記事の型は `data/published/note_dd_template.md`（note最適化V2）です。スコアカードと競合比較は表ではなく箇条書きです。著者コメント枠は公開前に手で追記します。日次生成は掲載と入力データにある事実でテンプレートを埋め、入力にない競合名や数字は作りません。
 
+### 公式APIについて
+
+個人アカウント向けの公式な投稿APIはありません。2026年時点の公式「note API」と「note pro MCP」は、法人向け note pro と対応サービス向けです。このリポジトリは公式APIを装いません。
+
+個人利用では、自分の Note アカウントのログインセッションを使い、エディタが下書き保存するときと同じ操作だけを1日1回行います。公開用の操作は呼びません。非公式のため、Note 側の仕様変更で止まることがあります。その場合も記事ファイルは残るので、コピーして貼り付けられます。
+
+### 一度だけ行う設定
+
+GitHub リポジトリの **Settings → Secrets and variables → Actions** に、次の secret を追加します。値はチャットや Git に書かないでください。
+
+- 名前: `NOTE_SESSION_COOKIE`
+- 値: ブラウザで https://note.com にログインしたあと、開発者ツールの Cookies にある `_note_session_v5` の値
+
+Cookie はログイン状態そのものです。第三者と共有せず、期限が切れて下書き保存が失敗し始めたら、同じ手順で取り直して secret を更新します。パスワードやメールアドレスは使いません。2段階認証や確認コードがあるログインを、無人のクラウドから通すことはしません。
+
+手元で試す場合は、`.env.example` を `.env` にコピーし、同じ名前で値を入れます。`.env` は Git に含めません。
+
+```bash
+python scripts/post_note_draft.py
+```
+
+期待結果: 成功時は `note_post_result=posted_draft` と編集URLが出ます。secret が無いときは `skipped_no_cookie` で、記事ファイルはそのままです。
+
+### 下書き保存の確認
+
+- GitHub の `data/published/note_post_status.json` で `result` を見る
+- `posted_draft` なら Note の下書き一覧、または結果に出た編集URLを開く
+- Note 上で記事が **下書き** であり、公開されていないことを確認する
+- 本文に「著者コメント」枠が残っていることを確認する
+
+残る手作業は次の2つです。
+
+1. 著者コメントを2〜3行で追記する
+2. 内容を確認してから Note の画面で公開する
+
+このツールは公開ボタンを押しません。
+
+### 手元PCでの予備実行
+
+GitHub Actions はクラウド上で動きます。Note はクラウドブラウザを推奨環境に含めておらず、Actions からの保存が失敗することがあります。その場合の予備は、Windows タスクスケジューラで手元PCから保存する方法です。PCの電源は入っている必要がありますが、操作のために座っている必要はありません。
+
+1. 手元の環境変数か `.env` に `NOTE_SESSION_COOKIE` を入れる
+2. `python scripts/manage_scheduler.py install --note --time 07:30` で、日次スクレイプのあとに保存するタスクを登録する
+3. ログは `data/logs/note_post_YYYYMMDD.log` に出る
+
+同じ日付・同じ本文の下書きが既にあるときは、二重作成しません。
+
 ## クラウド自動更新
 
 ### GitHub Actions
 
-- `Daily SUUMO Price Scrape`: 毎日 **06:30 JST 目安**にスクレイピング（遅延は許容）
+- `Daily SUUMO Price Scrape`: 毎日 **06:30 JST 目安**にスクレイピングし、Note 記事を書いたあと、secret があれば下書き保存まで試します（遅延は許容）。下書き保存の失敗では価格JSONの commit を止めません
 - `Deploy GitHub Pages`: 公開サイトを更新
 - 監視は23区+26市で最大49エリア。`max_pages` は区と同じ50。ジョブ制限は180分です
 
@@ -84,6 +139,7 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 - `data/published/daily_insight.json` / `daily_insight.md`（その日の値下げの読み取り）
 - `data/published/note_draft.json` / `note_draft.md`（その日の Note 用コピー元。1物件のDD記事。既定は値下げ率1位。候補一覧は JSON のみ）
 - `data/published/note_draft_YYYY-MM-DD.json` / `note_draft_YYYY-MM-DD.md`（日付別ストック。過去日は削除しない）
+- `data/published/note_post_status.json`（Note 下書き保存の結果。Cookie などの秘密情報は入れない）
 - `data/published/note_dd_template.md`（記事テンプレート。著者コメント枠は公開前に手で埋める）
 - `data/published/listings_index.json`（地図・希望条件・お気に入り用の軽量一覧）
 - `data/published/listings_index_YYYY-MM-DD.json`（前回閲覧日との価格比較用。同一物件の判定を変えたときは `schema_version` を上げ、過去日の分も自動で作り直します）
@@ -148,3 +204,5 @@ SUUMO の物件IDが同じでも、名称・住所などが前回と変わった
 ```bash
 pytest
 ```
+
+Note への実投稿は、ログインCookieが必要なため自動テストしません。単体テストでは、Cookie未設定時の省略、公開操作の拒否、著者コメント枠の保持、同じ記事の二重保存防止、失敗しても記事ファイルが残ることを確認します。実アカウントでの確認手順は「[下書き保存の確認](#下書き保存の確認)」です。

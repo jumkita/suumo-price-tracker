@@ -26,6 +26,7 @@ from src.note_draft import (
     dated_note_md_name,
     load_note_draft,
 )
+from src.note_post import STATUS_JSON_NAME, load_post_status
 
 PUBLISH_DIR = ROOT / "data" / "published"
 
@@ -34,8 +35,9 @@ init_db()
 
 st.title("Note下書き")
 st.caption(
-    "Note への自動投稿はしません。"
-    "毎日の記事は下のファイルからタイトルと本文をコピーし、Note の編集画面に貼り付けてください。"
+    "毎日の記事は自動で作ります。"
+    "Note へ入れる場合は下書き保存までで、公開はしません。"
+    "著者コメントの追記と公開は手作業です。"
 )
 
 current = load_daily_payload(PUBLISH_DIR / "daily_prices.json")
@@ -99,15 +101,39 @@ else:
         )
 
 dated_md = dated_note_md_name(snapshot_date) if snapshot_date else ""
-st.subheader("コピーする場所")
+st.subheader("記事と下書き保存の確認")
 st.write(f"今日の本文: `{COPY_MD_PATH}`")
 st.write(f"今日のJSON: `{COPY_JSON_PATH}`")
 if dated_md:
     st.write(f"日付別ストック: `data/published/{dated_md}`")
-st.write("過去日の記事は `data/published/note_draft_YYYY-MM-DD.md` に残します。自動投稿はしません。")
+st.write("過去日の記事は `data/published/note_draft_YYYY-MM-DD.md` に残します。")
 st.caption(
     "GitHub: https://github.com/jumkita/suumo-price-tracker/blob/main/data/published/note_draft.md"
 )
+post_status = load_post_status(PUBLISH_DIR)
+if post_status is None:
+    st.info(
+        f"`data/published/{STATUS_JSON_NAME}` はまだありません。"
+        "日次Actionsのあと、下書き保存の結果がここに出ます。"
+    )
+else:
+    result = str(post_status.get("result") or "")
+    reason = str(post_status.get("reason") or "")
+    st.write(f"Note下書き保存: `{result}`")
+    if reason:
+        st.write(reason)
+    edit_url = str(post_status.get("edit_url") or "")
+    if edit_url:
+        st.write(f"編集画面: {edit_url}")
+    if result == "posted_draft":
+        st.success("Note に下書きがあります。公開はしていません。著者コメントを追記してから公開してください。")
+    elif result == "skipped_no_cookie":
+        st.warning(
+            "GitHub Secret `NOTE_SESSION_COOKIE` が未設定のため、Note への保存は省略されています。"
+            "記事ファイルは作成済みです。"
+        )
+    elif result == "failed":
+        st.warning("Note への下書き保存に失敗しました。記事ファイルからコピーして貼り付けできます。")
 
 if not (PUBLISH_DIR / NOTE_JSON_NAME).exists():
     st.info(
@@ -139,6 +165,6 @@ st.write(
     f"文字数: {draft.char_count or count_article_chars(draft.markdown)} / {count_text}"
 )
 st.caption(
-    f"`{NOTE_MD_NAME}` のタイトルと本文をコピーし、Note の新規記事に貼り付けてください。"
-    "著者コメント枠は公開前に手で追記します。自動投稿はしません。"
+    f"`{NOTE_MD_NAME}` のタイトルと本文は、自動保存に失敗したときのコピー用です。"
+    "著者コメント枠は公開前に手で追記します。公開ボタンは押しません。"
 )
