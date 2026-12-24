@@ -3,17 +3,54 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from src.citywide import compare_citywide
 from src.daily_insight import TOP_DROP_COUNT
 from src.diff import select_highlight_drops
 from src.drop_context import DropContext
+from src.note_article import (
+    ARTICLE_CHAR_MAX,
+    ARTICLE_CHAR_MIN,
+    AUTHOR_PLACEHOLDER,
+    BANNED_PHRASES,
+    article_constraint_errors,
+    count_article_chars,
+)
+from src.note_competitors import pick_direct_competitor, competitor_from_raw
+from src.note_detail import parse_listing_detail_html
 from src.note_draft import (
     NOTE_MD_NAME,
+    NOTE_SCHEMA_VERSION,
     build_note_draft,
+    dated_note_json_name,
+    dated_note_md_name,
     write_note_files,
 )
 from src.property_history import PropertyHistories
+
+ROOT = Path(__file__).resolve().parent.parent
+FUNABORI_ARTICLE = ROOT / "data" / "published" / "note_trial_excellent_funabori.md"
+TEMPLATE_PATH = ROOT / "data" / "published" / "note_dd_template.md"
+
+DETAIL_HTML = """
+<html><body>
+<table>
+<tr><th>向き</th><td>南西</td></tr>
+<tr><th>所在階</th><td>3階</td></tr>
+<tr><th>所在階/構造・階建</th><td>3階/SRC12階建</td></tr>
+<tr><th>総戸数</th><td>23戸</td></tr>
+<tr><th>その他面積</th><td>バルコニー面積：9.02m²</td></tr>
+<tr><th>管理費</th><td>1万4910円／月（委託(通勤)）</td></tr>
+<tr><th>修繕積立金</th><td>2万5200円／月</td></tr>
+<tr><th>敷地の権利形態</th><td>所有権</td></tr>
+<tr><th>取引態様</th><td>仲介</td></tr>
+<tr><th>引渡可能時期</th><td>相談</td></tr>
+<tr><th>リフォーム</th><td>-</td></tr>
+</table>
+<p>バルコニー東向き、9.02m2。リフォーム履歴有。角住戸。取引態様：＜仲介＞</p>
+</body></html>
+"""
 
 
 def _listing(
@@ -59,6 +96,109 @@ def _empty_context(day: str) -> DropContext:
     return DropContext(histories=PropertyHistories(), comps=None, snapshot_date=day)
 
 
+def test_count_article_chars_ignores_whitespace() -> None:
+    assert count_article_chars("あい う\nえ") == 4
+
+
+def test_template_keeps_user_rules() -> None:
+    text = TEMPLATE_PATH.read_text(encoding="utf-8")
+    assert "マンションDD記事テンプレート（Cursor自動生成用）" in text
+    assert "2,000〜2,500文字" in text
+    assert "重複の禁止" in text
+    assert "入力データ内に同条件の直接競合なし" in text
+    assert AUTHOR_PLACEHOLDER in text
+    assert "確認できたこと" in text
+    assert "追う／条件付きで追う／追わない" in text
+
+
+def test_funabori_article_meets_template_constraints() -> None:
+    text = FUNABORI_ARTICLE.read_text(encoding="utf-8")
+    count = count_article_chars(text)
+    assert ARTICLE_CHAR_MIN <= count <= ARTICLE_CHAR_MAX
+    assert article_constraint_errors(text) == []
+    assert AUTHOR_PLACEHOLDER in text
+    assert "クレストフォルム船堀" in text
+    assert "条件付きで追う" in text
+    assert "内見してから" not in text
+    for phrase in BANNED_PHRASES:
+        assert phrase not in text
+    assert "値下げ176" not in text
+    assert "継続掲載" not in text
+
+
+def test_parse_listing_detail_html_reads_orientation_conflict() -> None:
+    detail = parse_listing_detail_html(DETAIL_HTML, url="https://example.test")
+    assert detail.orientation == "南西"
+    assert detail.feature_orientation == "東"
+    assert detail.orientation_conflict is True
+    assert detail.management_fee_yen == 14910
+    assert detail.repair_reserve_yen == 25200
+    assert detail.monthly_cost_yen == 40110
+    assert detail.rights == "所有権"
+    assert detail.deal_type == "仲介"
+    assert "SRC12階建" in detail.structure
+
+
+def test_competitor_must_exist_in_input_listings() -> None:
+    target = competitor_from_raw(
+        _listing(
+            1,
+            6490,
+            name="エクセレント船堀",
+            area_sqm=83.91,
+            layout="3LDK",
+            built_year="2002年9月",
+            station="都営新宿線「船堀」徒歩6分",
+            walk_minutes=6,
+        )
+    )
+    listings = [
+        _listing(
+            1,
+            6490,
+            name="エクセレント船堀",
+            area_sqm=83.91,
+            layout="3LDK",
+            built_year="2002年9月",
+            station="都営新宿線「船堀」徒歩6分",
+            walk_minutes=6,
+        ),
+        _listing(
+            2,
+            6490,
+            name="クレストフォルム船堀",
+            area_sqm=80.86,
+            layout="3LDK",
+            built_year="2001年6月",
+            station="都営新宿線「船堀」徒歩6分",
+            walk_minutes=6,
+        ),
+        _listing(
+            3,
+            4000,
+            name="別駅の物件",
+            station="西葛西 徒歩6分",
+            walk_minutes=6,
+            area_sqm=80.0,
+            built_year="2001年",
+            layout="3LDK",
+        ),
+        _listing(
+            4,
+            8698,
+            name="ル モンド船堀",
+            area_sqm=81.78,
+            layout="3LDK",
+            built_year="2002年6月",
+            station="都営新宿線「船堀」徒歩2分",
+            walk_minutes=2,
+        ),
+    ]
+    picked = pick_direct_competitor(target, listings)
+    assert picked is not None
+    assert picked.name == "クレストフォルム船堀"
+
+
 def test_first_day_note_explains_wait() -> None:
     current = _payload("2026-09-08", [5000])
     draft = build_note_draft(current, None, context=_empty_context("2026-09-08"))
@@ -67,8 +207,8 @@ def test_first_day_note_explains_wait() -> None:
     assert draft.highlight_count == 0
     assert draft.selected_property_id == ""
     assert "テストマンション1" not in draft.markdown
-    assert "この物件のDD" not in draft.markdown
-    assert "今日の読み取り" not in draft.markdown
+    assert "値下げ:" not in draft.markdown
+    assert "継続掲載" not in draft.markdown
 
 
 def test_no_drop_note_is_not_a_property_article() -> None:
@@ -77,10 +217,9 @@ def test_no_drop_note_is_not_a_property_article() -> None:
     draft = build_note_draft(current, previous, context=_empty_context("2026-09-08"))
     assert draft.selected_property_id == ""
     assert draft.candidates == ()
-    assert "値下げなし" in draft.title
+    assert "値下げなし" in draft.title or "注目できる値下げなし" in draft.title
     assert "特定物件のDD記事にはしていません" in draft.markdown
     assert "テストマンション1" not in draft.markdown
-    assert "この物件のDD" not in draft.markdown
 
 
 def test_default_draft_covers_only_rank_one_highlight() -> None:
@@ -95,16 +234,25 @@ def test_default_draft_covers_only_rank_one_highlight() -> None:
     assert highlights
     top = highlights[0]
     assert draft.selected_property_id == top.property_id
-    assert draft.title == f"【2026-09-08】千代田区 {top.name}：△10.0%のDDメモ"
+    assert top.name in draft.title
+    assert "半蔵門徒歩5分" in draft.title
     assert top.name in draft.markdown
     for item in highlights[1:]:
-        assert item.name not in draft.markdown
         assert item.name not in draft.title
+    listing_names = {row["name"] for row in current["configs"][0]["listings"]}
+    for item in highlights[1:]:
+        if item.name in draft.markdown:
+            assert item.name in listing_names
     assert [item.rank for item in draft.candidates] == list(range(1, len(highlights) + 1))
     assert draft.candidates[0].property_id == top.property_id
     assert "市況の注目（全市況" not in draft.markdown
-    assert "今日の読み取り" not in draft.markdown
-    assert "以下はダッシュボード用" not in draft.markdown
+    assert "値下げ:" not in draft.markdown
+    assert "継続掲載" not in draft.markdown
+    assert AUTHOR_PLACEHOLDER in draft.markdown
+    for phrase in BANNED_PHRASES:
+        assert phrase not in draft.markdown
+    assert "スコアカード" in draft.markdown
+    assert "クレストフォルム" not in draft.markdown
 
 
 def test_switching_property_id_rebuilds_one_listing_draft() -> None:
@@ -125,7 +273,6 @@ def test_switching_property_id_rebuilds_one_listing_draft() -> None:
     assert draft.selected_property_id == other.property_id
     assert other.name in draft.markdown
     assert other.name in draft.title
-    assert highlights[0].name not in draft.markdown
     assert highlights[0].name not in draft.title
 
 
@@ -169,21 +316,11 @@ def test_missing_optional_fields_are_omitted() -> None:
     draft = build_note_draft(current, previous, context=_empty_context("2026-09-08"))
     body = draft.markdown
     assert "テストマンション1" in body
-    assert "**前日比**" in body
-    assert "**所在地**" not in body
-    assert "**間取り・面積**" not in body
-    assert "**築年・耐震**" not in body
-    assert "**駅**" not in body
-    assert "**階数**" not in body
-    assert "**掲載日数**" not in body
-    assert "**値下げ回数**" not in body
-    assert "**価格履歴**" not in body
-    assert "**相場比**" not in body
-    assert "**SUUMO**" not in body
+    assert AUTHOR_PLACEHOLDER in body
     assert "万円/坪" not in body
 
 
-def test_write_note_files(tmp_path) -> None:
+def test_write_note_files_keeps_dated_copies(tmp_path) -> None:
     previous = _payload("2026-09-07", [5000, 6000])
     current = _payload("2026-09-08", [4800, 6000])
     for payload in (previous, current):
@@ -192,16 +329,28 @@ def test_write_note_files(tmp_path) -> None:
     (tmp_path / "daily_prices.json").write_text(
         json.dumps(current, ensure_ascii=False), encoding="utf-8"
     )
-    json_path, md_path = write_note_files(tmp_path, current, previous)
+    older = tmp_path / dated_note_md_name("2026-09-07")
+    older.write_text("previous-day-article", encoding="utf-8")
+    json_path, md_path = write_note_files(
+        tmp_path, current, previous, fetch_details=False
+    )
     assert json_path.exists()
     assert md_path.name == NOTE_MD_NAME
     body = md_path.read_text(encoding="utf-8")
     payload = json.loads(json_path.read_text(encoding="utf-8"))
-    assert "この物件のDD" in body
-    assert "前提・免責" in body
+    dated_md = tmp_path / dated_note_md_name("2026-09-08")
+    dated_json = tmp_path / dated_note_json_name("2026-09-08")
+    assert dated_md.exists()
+    assert dated_json.exists()
+    assert dated_md.read_text(encoding="utf-8") == body
+    assert older.read_text(encoding="utf-8") == "previous-day-article"
+    assert AUTHOR_PLACEHOLDER in body
     assert "テストマンション1" in body
-    assert "テストマンション2" not in body
+    assert "値下げ:" not in body
+    assert "継続掲載" not in body
+    assert payload["schema_version"] == NOTE_SCHEMA_VERSION
     assert payload["selected_property_id"] == "id1"
     assert payload["candidates"][0]["rank"] == 1
     assert payload["candidates"][0]["name"] == "テストマンション1"
-    assert payload["title"].startswith("【2026-09-08】千代田区 テストマンション1")
+    assert payload["copy_md_path"] == "data/published/note_draft.md"
+    assert payload["dated_md_path"] == "data/published/note_draft_2026-09-08.md"

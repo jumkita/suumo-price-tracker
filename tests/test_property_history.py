@@ -151,3 +151,18 @@ def test_listing_tenure_ignores_suspect_jumps() -> None:
     assert format_first_seen(tenure) == "2026-10-01"
     assert round(tenure.total_change_pct or 0.0, 1) == -2.0
     assert listing_tenure([], "2026-10-04") is None
+
+
+def test_format_price_history_accepts_reloaded_point_objects() -> None:
+    class ReloadedPoint:
+        def __init__(self, snapshot_date: str, price_man: int) -> None:
+            self.snapshot_date = snapshot_date
+            self.price_man = price_man
+
+    text = format_price_history(
+        [
+            ReloadedPoint("2026-09-06", 5000),
+            ReloadedPoint("2026-09-08", 4800),
+        ]
+    )
+    assert text == "2026-09-06 5000万円 → 2026-09-08 4800万円"

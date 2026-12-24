@@ -46,11 +46,27 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 1. ダッシュボードの **「最新データを読み込み」** でクラウドJSONを取込
 2. 希望条件を入れて「あなたの注目」と値下げ一覧を確認（文字検索・1000万円/徒歩/面積/掲載日数/値下げ回数/相場比の絞り込み、昇順降順）。坪単価マップ、エリア別の相場表、推移、お気に入り、要確認の価格変動、新規掲載、掲載終了も同じ画面に出ます
 3. X投稿下書きで投稿文をコピー
-4. Note下書きで、市況の注目から1物件を選び、記事タイトル・本文（DD付き）をコピー（自動投稿はしません。既定は値下げ率1位）
+4. Note下書きで、その日の記事タイトルと本文をコピーする。毎日のコピー元は `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。自動投稿はしません。既定は値下げ率1位
 
 初回表示と、日付別JSON（`daily_prices_YYYY-MM-DD.json`）が増えたり書き換わったりした直後は、過去の価格履歴の読み込みに1〜2分ほどかかることがあります（約100日分・手元PCで計測）。それ以外の操作や5分ごとの自動更新では、読み込み結果を使い回します。
 
 期待結果: 公開ページと同じ日付なら、最新件数・値下げ件数・新規掲載・掲載終了の件数が公開ページと一致します。各指標の意味は「[指標の見方](#指標の見方)」を参照してください。
+
+## Note記事のコピー
+
+毎日作る記事のコピー元は次です。Note への自動投稿はしません。
+
+- 手元の本文: `data/published/note_draft.md`
+- 手元のJSON: `data/published/note_draft.json`
+- GitHub: https://github.com/jumkita/suumo-price-tracker/blob/main/data/published/note_draft.md
+- Streamlit の **Note下書き** 画面。タイトルと本文をまとめてコピーできます
+
+日付別の記事は上書きせず残します。
+
+- `data/published/note_draft_YYYY-MM-DD.md`
+- `data/published/note_draft_YYYY-MM-DD.json`
+
+記事の型は `data/published/note_dd_template.md` です。著者コメント枠は公開前に手で追記します。日次生成は掲載と入力データにある事実でテンプレートを埋め、入力にない競合名や数字は作りません。
 
 ## クラウド自動更新
 
@@ -66,7 +82,9 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 - `data/published/daily_prices_YYYY-MM-DD.json`（日付別。過去分は削除せず蓄積）
 - `data/published/price_history.json`（件数・平均の軽量サマリ。画面では使わない）
 - `data/published/daily_insight.json` / `daily_insight.md`（その日の値下げの読み取り）
-- `data/published/note_draft.json` / `note_draft.md`（Note 用のコピペ下書き。市況の注目から1物件のDDメモ。既定は値下げ率1位。候補一覧は JSON のみ）
+- `data/published/note_draft.json` / `note_draft.md`（その日の Note 用コピー元。1物件のDD記事。既定は値下げ率1位。候補一覧は JSON のみ）
+- `data/published/note_draft_YYYY-MM-DD.json` / `note_draft_YYYY-MM-DD.md`（日付別ストック。過去日は削除しない）
+- `data/published/note_dd_template.md`（記事テンプレート。著者コメント枠は公開前に手で埋める）
 - `data/published/listings_index.json`（地図・希望条件・お気に入り用の軽量一覧）
 - `data/published/listings_index_YYYY-MM-DD.json`（前回閲覧日との価格比較用。同一物件の判定を変えたときは `schema_version` を上げ、過去日の分も自動で作り直します）
 - `data/published/ward_unit_prices.json`（区別の平均・中央値坪単価）

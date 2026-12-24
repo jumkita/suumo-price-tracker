@@ -322,10 +322,17 @@ def format_price_history(points: list[PricePoint] | list[tuple[str, int | None]]
         return "-"
     pairs: list[tuple[str, int | None]] = []
     for item in points:
-        if isinstance(item, PricePoint):
-            pairs.append((item.snapshot_date, item.price_man))
-        else:
+        if isinstance(item, tuple):
             pairs.append(item)
+            continue
+        snapshot_date = getattr(item, "snapshot_date", None)
+        if snapshot_date is None:
+            continue
+        price_raw = getattr(item, "price_man", None)
+        price_man = price_raw if isinstance(price_raw, int) else None
+        pairs.append((str(snapshot_date), price_man))
+    if not pairs:
+        return "-"
     return " → ".join(f"{day} {format_man(price)}" for day, price in _price_change_pairs(pairs))
 
 

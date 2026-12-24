@@ -15,10 +15,15 @@ from src.db import init_db
 from src.diff import drop_rate_pct, format_drop_rate, select_highlight_drops
 from src.history import load_daily_payload
 from src.listing_display import ward_label
+from src.note_article import count_article_chars
 from src.note_draft import (
+    COPY_JSON_PATH,
+    COPY_MD_PATH,
     NOTE_JSON_NAME,
+    NOTE_MD_NAME,
     build_drop_context,
     build_note_draft,
+    dated_note_md_name,
     load_note_draft,
 )
 
@@ -30,7 +35,7 @@ init_db()
 st.title("Note下書き")
 st.caption(
     "Note への自動投稿はしません。"
-    "1物件のデューデリ下書きをコピーして Note の編集画面に貼り付けてください。"
+    "毎日の記事は下のファイルからタイトルと本文をコピーし、Note の編集画面に貼り付けてください。"
 )
 
 current = load_daily_payload(PUBLISH_DIR / "daily_prices.json")
@@ -90,7 +95,19 @@ else:
             context=context,
             comparison=comparison,
             property_id=selected_property_id or None,
+            fetch_details=True,
         )
+
+dated_md = dated_note_md_name(snapshot_date) if snapshot_date else ""
+st.subheader("コピーする場所")
+st.write(f"今日の本文: `{COPY_MD_PATH}`")
+st.write(f"今日のJSON: `{COPY_JSON_PATH}`")
+if dated_md:
+    st.write(f"日付別ストック: `data/published/{dated_md}`")
+st.write("過去日の記事は `data/published/note_draft_YYYY-MM-DD.md` に残します。自動投稿はしません。")
+st.caption(
+    "GitHub: https://github.com/jumkita/suumo-price-tracker/blob/main/data/published/note_draft.md"
+)
 
 if not (PUBLISH_DIR / NOTE_JSON_NAME).exists():
     st.info(
@@ -104,15 +121,24 @@ if highlights:
         "記事本文は選んだ1物件だけを扱います。"
     )
 
+copy_text = f"{draft.title}\n\n{draft.markdown}"
+st.subheader("タイトル＋本文（コピー用）")
+st.code(copy_text, language="markdown")
+
 st.subheader("推奨タイトル")
 st.code(draft.title, language=None)
 
 st.subheader("本文（Markdown）")
 st.code(draft.markdown, language="markdown")
-selected_name = next(
+selected_name = draft.selected_property_name or next(
     (item.name for item in highlights if item.property_id == draft.selected_property_id),
     "",
 )
 count_text = f"対象物件: {selected_name}" if selected_name else "対象物件: なし"
-st.write(f"文字数: {len(draft.markdown)} / {count_text}")
-st.caption("タイトルと本文を選択してコピーし、Note の新規記事に貼り付けてください。自動投稿はしません。")
+st.write(
+    f"文字数: {draft.char_count or count_article_chars(draft.markdown)} / {count_text}"
+)
+st.caption(
+    f"`{NOTE_MD_NAME}` のタイトルと本文をコピーし、Note の新規記事に貼り付けてください。"
+    "著者コメント枠は公開前に手で追記します。自動投稿はしません。"
+)

@@ -63,6 +63,9 @@ jobs:
           INSIGHT_MD="data/published/daily_insight.md"
           NOTE_JSON="data/published/note_draft.json"
           NOTE_MD="data/published/note_draft.md"
+          SNAPSHOT_DATE="$(python -c "import json; print(json.load(open('$LATEST_FILE', encoding='utf-8'))['snapshot_date'])")"
+          NOTE_DATED_JSON="data/published/note_draft_${SNAPSHOT_DATE}.json"
+          NOTE_DATED_MD="data/published/note_draft_${SNAPSHOT_DATE}.md"
 
           test -f "$TODAY_FILE"
           test -f "$LATEST_FILE"
@@ -71,6 +74,8 @@ jobs:
           test -f "$INSIGHT_MD"
           test -f "$NOTE_JSON"
           test -f "$NOTE_MD"
+          test -f "$NOTE_DATED_JSON"
+          test -f "$NOTE_DATED_MD"
           test -f data/published/listings_index.json
           test -f data/published/ward_unit_prices.json
           test -f data/published/market_trend.json
@@ -99,6 +104,9 @@ jobs:
           git add "$INSIGHT_MD"
           git add "$NOTE_JSON"
           git add "$NOTE_MD"
+          git add data/published/note_draft_*.json
+          git add data/published/note_draft_*.md
+          # Keep every dated Note article. Never delete previous days.
 
           echo "=== staged ==="
           git diff --staged --name-only
