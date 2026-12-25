@@ -14,6 +14,8 @@ Pages は公開リポジトリの Actions が毎日更新します。公開ペ�
 
 公開ページとダッシュボードでは **希望条件**（エリア・価格帯・築年・面積・駅徒歩・間取り）を保存できます。**あなたの注目** は、その条件に合う値下げだけを値下げ率順に出します。額順だと高額の圏外物件、率順だけだと築古の安値が目立つためです。条件が空のときは全市況の率順です。「今日の読み取り」と X 下書きは市況全体のままです。Note 下書きは市況の注目から **1物件** を選び、その物件のDDメモにします。日次の既定は値下げ率1位です。
 
+公開ページと Streamlit のダッシュボードには、その日の **今日のブログ下書き** が出ます。タイトルと本文を確認し、同じ画面からコピーできます。日次スクレイプが `data/published/note_draft.md` を書き換えると、Pages の再デプロイ後に記事が入れ替わります。Note への自動下書き保存は任意で、Cookie が未設定でも記事はダッシュボードに出ます。
+
 **坪単価マップ** は23区を主図、市部は切り替えです。初期表示は平均で、中央値にも切り替えられます。希望条件があるときは、条件に合う掲載だけで再計算します。公開ページでは区をタップすると、その区の町地図と町ごとの坪単価・件数が出ます。町地図の数字は坪単価だけで、町にカーソルを合わせるかタップすると町名が出ます。選んだ町は地図上にも町名を出します。同じ町の丁目はまとめて表示します。掲載がある町は、表記ゆれを寄せたうえで地図と表に出します。2020年の境界にない町は、代表点に数字を出します。町をタップすると値下げ一覧をその町に絞り、地図はそのまま表示します。Streamlit では区を選ぶと町の地図と表が出て、町にカーソルを合わせると町名が出ます。町を選ぶと値下げ一覧を絞り、その町名を地図に出します。西多摩郡は監視対象外のため、地図ではデータなしです。坪単価は `価格 ÷ (面積 ÷ 3.305785)` です。この地図の数字は SUUMO の売出価格で、国交省の取引価格ではありません。
 
 値下げ一覧には掲載日数・値下げ回数・相場比・耐震の列があります。エリア別の相場表、要確認の価格変動、継続掲載の売出価格指数も同じページに出ます。意味と前提は「[指標の見方](#指標の見方)」を参照してください。
@@ -45,8 +47,9 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 
 1. ダッシュボードの **「最新データを読み込み」** でクラウドJSONを取込
 2. 希望条件を入れて「あなたの注目」と値下げ一覧を確認（文字検索・1000万円/徒歩/面積/掲載日数/値下げ回数/相場比の絞り込み、昇順降順）。坪単価マップ、エリア別の相場表、推移、お気に入り、要確認の価格変動、新規掲載、掲載終了も同じ画面に出ます
-3. X投稿下書きで投稿文をコピー
-4. Note下書きで、その日の記事タイトルと本文を確認する。毎日のコピー元は `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。Note へは下書き保存まで自動化し、公開はしません。既定は値下げ率1位
+3. ダッシュボードの **今日のブログ下書き** で、その日の記事タイトルと本文を確認してコピーする
+4. X投稿下書きで投稿文をコピー
+5. 物件を選び直す場合は Note下書き画面を使う。毎日のコピー元はダッシュボードと `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。Note へは下書き保存まで自動化し、公開はしません。既定は値下げ率1位
 
 初回表示と、日付別JSON（`daily_prices_YYYY-MM-DD.json`）が増えたり書き換わったりした直後は、過去の価格履歴の読み込みに1〜2分ほどかかることがあります（約100日分・手元PCで計測）。それ以外の操作や5分ごとの自動更新では、読み込み結果を使い回します。
 
@@ -61,13 +64,17 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 3. 設定済みなら Note に **下書き保存だけ** する
 4. 価格JSONと記事、下書き保存の結果を commit する
 
-記事のコピー元は次です。下書き保存に失敗しても、これらのファイルは残します。
+記事のコピー元は次です。下書き保存に失敗しても、これらのファイルは残します。毎日の確認とコピーは、公開ページと Streamlit ダッシュボードの **今日のブログ下書き** から行えます。
 
+- 公開ページ: https://jumkita.github.io/suumo-price-tracker/ の「今日のブログ下書き」
+- Streamlit のダッシュボード。同じ欄にタイトルと本文が出ます
 - 手元の本文: `data/published/note_draft.md`
 - 手元のJSON: `data/published/note_draft.json`
 - 下書き保存の結果: `data/published/note_post_status.json`
 - GitHub: https://github.com/jumkita/suumo-price-tracker/blob/main/data/published/note_draft.md
 - Streamlit の **Note下書き** 画面。保存結果と、失敗時のコピー用本文が出ます
+
+Note への自動下書き保存は任意です。`NOTE_SESSION_COOKIE` が未設定でも、記事ファイルとダッシュボード表示は更新されます。
 
 日付別の記事は上書きせず残します。
 
@@ -153,7 +160,7 @@ GitHub Actions はクラウド上で動きます。Note はクラウドブラウ
 - `data/published/daily_prices_YYYY-MM-DD.json`（日付別。過去分は削除せず蓄積）
 - `data/published/price_history.json`（件数・平均の軽量サマリ。画面では使わない）
 - `data/published/daily_insight.json` / `daily_insight.md`（その日の値下げの読み取り）
-- `data/published/note_draft.json` / `note_draft.md`（その日の Note 用コピー元。1物件のDD記事。既定は値下げ率1位。候補一覧は JSON のみ）
+- `data/published/note_draft.json` / `note_draft.md`（その日の Note 用コピー元。1物件のDD記事。既定は値下げ率1位。候補一覧は JSON のみ。公開ページとダッシュボードの「今日のブログ下書き」もこのファイルを読む）
 - `data/published/note_draft_YYYY-MM-DD.json` / `note_draft_YYYY-MM-DD.md`（日付別ストック。過去日は削除しない）
 - `data/published/note_post_status.json`（Note 下書き保存の結果。Cookie などの秘密情報は入れない）
 - `data/published/note_dd_template.md`（記事テンプレート。著者コメント枠は公開前に手で埋める）
@@ -163,7 +170,7 @@ GitHub Actions はクラウド上で動きます。Note はクラウドブラウ
 - `data/published/market_trend.json`（値下げ件数と坪単価の推移）
 - `data/published/new_condo_prices.json`（新築マンションの売出坪単価。中古とは別集計）
 - `data/published/transaction_unit_prices.json`（国交省の中古マンション取引価格。四半期更新）
-- `site/index.html`（Pages用・Actionsで生成。先頭に同じ読み取りを掲載）
+- `site/index.html`（Pages用・Actionsで生成。先頭に同じ読み取りを掲載し、今日のブログ下書きも出す）
 
 ### ローカル手動
 

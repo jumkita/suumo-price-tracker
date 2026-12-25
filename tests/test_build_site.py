@@ -178,6 +178,8 @@ def test_build_site_writes_index(tmp_path: Path) -> None:
     assert 'class="trend-window" open' in html
     assert 'data-seismic="新耐震"' in html
     assert "<th>旧耐震</th>" in html
+    assert "今日のブログ下書き" in html
+    assert "今日のブログ下書きはまだありません" in html
 
 
 def test_filter_options_sort_price_and_area_numerically() -> None:

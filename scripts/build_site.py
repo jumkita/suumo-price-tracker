@@ -77,6 +77,12 @@ from src.property_history import (
     format_price_history,
     format_tenure,
 )
+from src.note_dashboard import (
+    DashboardNoteDraft,
+    load_dashboard_note_draft,
+    note_draft_copy_script,
+    render_note_draft_section_html,
+)
 from src.scraper.suumo import default_fetch
 from src.tokyo_map import (
     MAP_BASIS_NOTE,
@@ -1171,6 +1177,48 @@ def _page_css() -> str:
     .trend-window > summary { cursor: pointer; font-weight: 700; }
     .trend-summary { margin: 0.4rem 0; font-size: 0.86rem; }
     .chart-title { margin: 0.8rem 0 0.2rem; font-size: 0.86rem; }
+    .note-title { margin: 0.55rem 0 0.7rem; font-size: 1.12rem; line-height: 1.45; }
+    .note-article { font-size: 0.95rem; }
+    .note-article h2 { margin: 1.15rem 0 0.4rem; font-size: 1.02rem; }
+    .note-article h3 { margin: 0.95rem 0 0.35rem; font-size: 0.95rem; }
+    .note-article p { margin: 0.45rem 0; }
+    .note-article ul, .note-article ol { margin: 0.35rem 0 0.7rem; padding-left: 1.2rem; }
+    .note-article blockquote {
+      margin: 0.7rem 0;
+      padding: 0.55rem 0.8rem;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    .note-article hr { border: 0; border-top: 1px solid var(--line); margin: 0.9rem 0; }
+    .note-copy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      margin: 0.85rem 0 0.35rem;
+    }
+    .note-copy-bar button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .note-copy-source {
+      width: 100%;
+      min-height: 10rem;
+      margin-top: 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.7rem;
+      font: inherit;
+      font-size: 0.8rem;
+      color: var(--ink);
+      background: #fff;
+      resize: vertical;
+    }
     .visit-banner {
       background: #fff4e8;
       border: 1px solid #e4c7a4;
@@ -1209,6 +1257,7 @@ def render_html(
     comps: MarketComps | None = None,
     new_condo: dict | None = None,
     transactions: dict | None = None,
+    note_draft: DashboardNoteDraft | None = None,
 ) -> str:
     snapshot_date = current.get("snapshot_date", "-")
     generated_at = current.get("generated_at", "-")
@@ -1225,6 +1274,8 @@ def render_html(
     market_html = _market_section(comps)
     compare_html = _compare_section(ward_prices, new_condo, transactions)
     trend_html = _trend_block(trend)
+    note_html = render_note_draft_section_html(note_draft)
+    note_copy_js = note_draft_copy_script()
     new_rows = comparison.new_listings if comparison is not None else []
     removed_rows = comparison.removed_listings if comparison is not None else []
     suspect_rows = comparison.suspect_changes if comparison is not None else []
@@ -1291,6 +1342,7 @@ def render_html(
       <p class="empty-note" id="my-picks-empty" hidden>条件に合う値下げはありません。エリアや築年を緩めてみてください。</p>
     </section>
     {insight_html}
+    {note_html}
     <section class="card" id="trend-section">
       <h2>値下げと坪単価の推移</h2>
       <p class="sub">売出価格指数は、前日と同じ物件どうしの価格変化だけをつないだ指数です。掲載の入れ替わりや監視エリアの追加では動きません。坪単価中央値は掲載中の物件全体なので、入れ替わりでも動きます。</p>
@@ -1348,6 +1400,9 @@ def render_html(
   <script>
 {map_js}
   </script>
+  <script>
+{note_copy_js}
+  </script>
 </body>
 </html>
 """
@@ -1382,6 +1437,7 @@ def build_site(
     comps = build_market_comps(listings_from_index(listings_index), str(snapshot_date or ""))
     new_condo = _load(publish_dir / NEW_CONDO_PRICES_NAME)
     transactions = _load(publish_dir / TRANSACTION_PRICES_NAME)
+    note_draft = load_dashboard_note_draft(publish_dir)
 
     site_dir.mkdir(parents=True, exist_ok=True)
     index = site_dir / "index.html"
@@ -1397,6 +1453,7 @@ def build_site(
             comps=comps,
             new_condo=new_condo,
             transactions=transactions,
+            note_draft=note_draft,
         ),
         encoding="utf-8",
     )

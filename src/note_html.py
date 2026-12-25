@@ -61,6 +61,14 @@ def markdown_to_note_html(
     return "".join(part for part in rendered if part)
 
 
+def markdown_to_dashboard_html(markdown: str, *, title: str = "") -> str:
+    """Readable HTML for the public dashboard. Note editor attributes are omitted."""
+    source = strip_duplicate_title_heading(markdown, title) if title else (markdown or "")
+    blocks = _parse_blocks(source)
+    rendered = [_render_dashboard_block(block) for block in blocks]
+    return "".join(part for part in rendered if part)
+
+
 def _parse_blocks(markdown: str) -> list[tuple[str, object]]:
     lines = (markdown or "").splitlines()
     blocks: list[tuple[str, object]] = []
@@ -149,6 +157,33 @@ def _render_block(block: tuple[str, object], uuid_factory: UuidFactory) -> str:
     lines = [str(item) for item in payload]  # type: ignore[union-attr]
     inner = "<br>".join(_inline_html(line) for line in lines)
     return _tagged("p", inner, uuid_factory, already_escaped=True)
+
+
+def _render_dashboard_block(block: tuple[str, object]) -> str:
+    kind, payload = block
+    if kind == "hr":
+        return "<hr />"
+    if kind == "heading":
+        level, text = payload  # type: ignore[misc]
+        tag = "h3" if int(level) >= 3 else "h2"
+        return f"<{tag}>{_inline_html(str(text))}</{tag}>"
+    if kind == "quote":
+        lines = [str(item) for item in payload]  # type: ignore[union-attr]
+        inner = "<br>".join(_inline_html(line) for line in lines)
+        return f"<blockquote>{inner}</blockquote>"
+    if kind == "ul":
+        items = "".join(
+            f"<li>{_inline_html(str(item))}</li>" for item in payload  # type: ignore[union-attr]
+        )
+        return f"<ul>{items}</ul>"
+    if kind == "ol":
+        items = "".join(
+            f"<li>{_inline_html(str(item))}</li>" for item in payload  # type: ignore[union-attr]
+        )
+        return f"<ol>{items}</ol>"
+    lines = [str(item) for item in payload]  # type: ignore[union-attr]
+    inner = "<br>".join(_inline_html(line) for line in lines)
+    return f"<p>{inner}</p>"
 
 
 def _tagged(

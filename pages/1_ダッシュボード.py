@@ -86,6 +86,12 @@ from src.market_trend import (
     trend_window_charts,
     trend_window_summary,
 )
+from src.note_dashboard import (
+    EMPTY_NOTE_DRAFT_MESSAGE,
+    NOTE_COPY_FALLBACK_SUMMARY,
+    NOTE_DRAFT_SECTION_TITLE,
+    load_dashboard_note_draft,
+)
 from src.new_condo import NEW_CONDO_PRICES_NAME, new_condo_ward_map
 from src.property_history import (
     PricePoint,
@@ -184,9 +190,29 @@ if sync_cols[1].button("最新データを読み込み", type="primary"):
         except Exception as exc:  # noqa: BLE001
             st.error(f"取込失敗: {exc}")
 
+
+def render_note_draft() -> None:
+    st.subheader(NOTE_DRAFT_SECTION_TITLE)
+    draft = load_dashboard_note_draft(PUBLISH_DIR)
+    if draft is None:
+        st.info(EMPTY_NOTE_DRAFT_MESSAGE)
+        return
+    date_label = f"対象日 {draft.snapshot_date}。" if draft.snapshot_date else ""
+    st.caption(
+        f"{date_label}毎日の更新後に、この欄の記事が入れ替わります。"
+        "Note への自動保存は任意です。ここからコピーして貼り付けできます。"
+        "著者コメント枠は公開前に手で追記します。"
+    )
+    st.markdown(f"**{draft.title}**")
+    st.markdown(draft.body_markdown)
+    with st.expander(NOTE_COPY_FALLBACK_SUMMARY):
+        st.code(draft.copy_text, language="markdown")
+
+
 configs = list_watch_configs()
 if not configs:
     st.info("データがありません。「最新データを読み込み」を押してください。")
+    render_note_draft()
     st.stop()
 
 
@@ -1145,6 +1171,7 @@ def render_dashboard() -> None:
     render_highlights(highlights, bool(drops), context)
     render_coverage(citywide.unit_counts)
     render_insight()
+    render_note_draft()
     render_trends()
     render_watchlist(watch_state, matched_drops, context, price_by_id)
     render_drop_table(matched_drops, bool(drops), context)
