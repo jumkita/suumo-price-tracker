@@ -87,9 +87,25 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 GitHub リポジトリの **Settings → Secrets and variables → Actions** に、次の secret を追加します。値はチャットや Git に書かないでください。
 
 - 名前: `NOTE_SESSION_COOKIE`
-- 値: ブラウザで https://note.com にログインしたあと、開発者ツールの Cookies にある `_note_session_v5` の値
+- 値: ブラウザで https://note.com にログインしたあと、開発者ツールで取る `_note_session_v5` の **Value だけ**
 
-Cookie はログイン状態そのものです。第三者と共有せず、期限が切れて下書き保存が失敗し始めたら、同じ手順で取り直して secret を更新します。パスワードやメールアドレスは使いません。2段階認証や確認コードがあるログインを、無人のクラウドから通すことはしません。
+Cookie はログイン状態そのものです。第三者と共有せず、チャットや Git にも貼らないでください。期限が切れて下書き保存が失敗し始めたら、同じ手順で取り直して secret を更新します。パスワードやメールアドレスは使いません。2段階認証や確認コードがあるログインを、無人のクラウドから通すことはしません。
+
+#### Cookie の取り方（Windows の Chrome / Edge）
+
+開発者ツールの Cookies を開いただけでは、詳細欄に `No Cookies selected`（日本語UIでは「Cookieが選択されていません」）と出ることがあります。これは多くの場合、Cookie の行をまだクリックしていない、サイトを選んでいない、または空の詳細欄を見ている状態です。
+
+1. 先にブラウザで https://note.com にログインする
+2. `F12` で開発者ツールを開く
+3. **Application**（アプリケーション）タブを開く。見当たらなければ `>>` の中にある
+4. 左サイドバーで **Storage（ストレージ）→ Cookies** を開き、**`https://note.com` 自体をクリックする**。Cookies の見出しだけでは一覧は出ない
+5. 中央に Cookie の一覧が出たら、Name が `_note_session_v5` の行を探す
+6. その行をクリックする。右または下の詳細に Value が出る
+7. **Value だけ**をコピーする。Name や `=` は含めない
+
+`_note_session_v5` が一覧に無いときは、ログインした状態で note.com を再読み込みして、もう一度同じ場所を見る。それでも無いときは、Name 列に `_note_session` や `_note_session_v4` が無いかだけ確認する。値は見てもチャットには貼らない。このツールが使う名前は `_note_session_v5` です。
+
+別の取り方: **Network**（ネットワーク）タブを開き、note.com を再読み込みする。`note.com` へのリクエストをクリックし、**Request Headers**（リクエストヘッダー）の `Cookie` を見る。`_note_session_v5=` の直後から、次の `;` の手前までが値です。こちらも値だけをコピーし、チャットには貼らないでください。
 
 手元で試す場合は、`.env.example` を `.env` にコピーし、同じ名前で値を入れます。`.env` は Git に含めません。
 
