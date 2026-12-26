@@ -12,7 +12,7 @@ Streamlit / GitHub Pages で SUUMO 中古マンションの価格変動を日次
 
 Pages は公開リポジトリの Actions が毎日更新します。公開ページの **監視エリア** に23区と市部の件数が並びます。**値下げ一覧** は前日比で下がった物件だけなので、市部を足した初日は値下げ行が空でも、監視件数には入っています。
 
-公開ページとダッシュボードでは **希望条件**（エリア・価格帯・築年・面積・駅徒歩・間取り）を保存できます。**あなたの注目** は、その条件に合う値下げだけを値下げ率順に出します。額順だと高額の圏外物件、率順だけだと築古の安値が目立つためです。条件が空のときは全市況の率順です。「今日の読み取り」と X 下書きは市況全体のままです。Note 下書きは市況の注目から **1物件** を選び、その物件のDDメモにします。日次の既定は値下げ率1位です。
+公開ページとダッシュボードでは **希望条件**（エリア・価格帯・築年・面積・駅徒歩・間取り）を保存できます。**あなたの注目** は、その条件に合う値下げだけを値下げ率順に出します。額順だと高額の圏外物件、率順だけだと築古の安値が目立つためです。条件が空のときは全市況の率順です。「今日の読み取り」と X 下書きは市況全体のままです。Note 下書きは **あなたの注目** から **1物件** を選び、その物件のDDメモにします。日次の既定は、保存済み希望条件に合う値下げ率1位です。希望条件は `data/published/buyer_prefs.json` に残し、日次Actionsが読みます。Streamlit のダッシュボードで希望条件を変えると、このファイルが更新されます。
 
 公開ページと Streamlit のダッシュボードには、その日の **今日のブログ下書き** が出ます。タイトルと本文を確認し、同じ画面からコピーできます。日次スクレイプが `data/published/note_draft.md` を書き換えると、Pages の再デプロイ後に記事が入れ替わります。Note への自動下書き保存は任意で、Cookie が未設定でも記事はダッシュボードに出ます。
 
@@ -49,7 +49,7 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 2. 希望条件を入れて「あなたの注目」と値下げ一覧を確認（文字検索・1000万円/徒歩/面積/掲載日数/値下げ回数/相場比の絞り込み、昇順降順）。坪単価マップ、エリア別の相場表、推移、お気に入り、要確認の価格変動、新規掲載、掲載終了も同じ画面に出ます
 3. ダッシュボードの **今日のブログ下書き** で、その日の記事タイトルと本文を確認してコピーする
 4. X投稿下書きで投稿文をコピー
-5. 物件を選び直す場合は Note下書き画面を使う。毎日のコピー元はダッシュボードと `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。Note へは下書き保存まで自動化し、公開はしません。既定は値下げ率1位
+5. 物件を選び直す場合は Note下書き画面を使う。毎日のコピー元はダッシュボードと `data/published/note_draft.md`。日付別の記事は `data/published/note_draft_YYYY-MM-DD.md` に残る。Note へは下書き保存まで自動化し、公開はしません。既定はあなたの注目の値下げ率1位
 
 初回表示と、日付別JSON（`daily_prices_YYYY-MM-DD.json`）が増えたり書き換わったりした直後は、過去の価格履歴の読み込みに1〜2分ほどかかることがあります（約100日分・手元PCで計測）。それ以外の操作や5分ごとの自動更新では、読み込み結果を使い回します。
 
@@ -60,7 +60,7 @@ DAILY_PRICES_JSON_URL = "https://raw.githubusercontent.com/jumkita/suumo-price-t
 毎日の流れは次です。GitHub Actions がバックグラウンドで動くので、PCの前にいる必要はありません。
 
 1. SUUMO をスクレイプする
-2. `data/published/note_draft.md` と `note_draft.json` を書く
+2. 保存済み希望条件のあなたの注目から1物件を選び、`data/published/note_draft.md` と `note_draft.json` を書く
 3. 設定済みなら Note に **下書き保存だけ** する
 4. 価格JSONと記事、下書き保存の結果を commit する
 
@@ -160,7 +160,8 @@ GitHub Actions はクラウド上で動きます。Note はクラウドブラウ
 - `data/published/daily_prices_YYYY-MM-DD.json`（日付別。過去分は削除せず蓄積）
 - `data/published/price_history.json`（件数・平均の軽量サマリ。画面では使わない）
 - `data/published/daily_insight.json` / `daily_insight.md`（その日の値下げの読み取り）
-- `data/published/note_draft.json` / `note_draft.md`（その日の Note 用コピー元。1物件のDD記事。既定は値下げ率1位。候補一覧は JSON のみ。公開ページとダッシュボードの「今日のブログ下書き」もこのファイルを読む）
+- `data/published/buyer_prefs.json`（毎日のブログ下書きが使う希望条件。Streamlit ダッシュボードで更新）
+- `data/published/note_draft.json` / `note_draft.md`（その日の Note 用コピー元。1物件のDD記事。既定はあなたの注目の値下げ率1位。候補一覧は JSON のみ。公開ページとダッシュボードの「今日のブログ下書き」もこのファイルを読む）
 - `data/published/note_draft_YYYY-MM-DD.json` / `note_draft_YYYY-MM-DD.md`（日付別ストック。過去日は削除しない）
 - `data/published/note_post_status.json`（Note 下書き保存の結果。Cookie などの秘密情報は入れない）
 - `data/published/note_dd_template.md`（記事テンプレート。著者コメント枠は公開前に手で埋める）

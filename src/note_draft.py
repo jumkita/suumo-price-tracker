@@ -8,6 +8,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from src.buyer_prefs import (
+    BUYER_PREFS_NAME,
+    BuyerPrefs,
+    format_buyer_prefs,
+    load_buyer_prefs,
+    select_pref_highlights,
+)
 from src.citywide import CitywideComparison, compare_citywide
 from src.daily_insight import (
     TOP_DROP_COUNT,
@@ -18,7 +25,6 @@ from src.daily_insight import (
 from src.diff import (
     PriceChange,
     drop_rate_pct,
-    select_highlight_drops,
 )
 from src.drop_context import DropContext
 from src.history import load_daily_payload
@@ -70,6 +76,7 @@ class NoteDraft:
     headline_kind: str
     selected_property_name: str = ""
     char_count: int = 0
+    prefs_summary: str = ""
 
     @property
     def highlight_count(self) -> int:
@@ -112,6 +119,17 @@ def pick_note_listing(
             if item.property_id == property_id:
                 return item
     return highlights[0]
+
+
+def resolve_note_prefs(
+    prefs: BuyerPrefs | None,
+    publish_dir: Path | None,
+) -> BuyerPrefs:
+    if prefs is not None:
+        return prefs.normalized()
+    if publish_dir is not None:
+        return load_buyer_prefs(publish_dir / BUYER_PREFS_NAME)
+    return BuyerPrefs()
 
 
 def build_drop_context(
@@ -162,6 +180,7 @@ def build_note_draft(
     property_id: str | None = None,
     fetch_details: bool = False,
     fetch: FetchFunc | None = None,
+    prefs: BuyerPrefs | None = None,
 ) -> NoteDraft:
     if comparison is None:
         comparison = compare_citywide(current, previous)
@@ -177,12 +196,19 @@ def build_note_draft(
         else:
             context = build_drop_context(publish_dir, current)
 
+    resolved_prefs = resolve_note_prefs(prefs, publish_dir)
+    prefs_summary = format_buyer_prefs(resolved_prefs)
     highlights: list[PriceChange] = []
+    snapshot_date = insight.snapshot_date
     if comparison is not None:
-        highlights = select_highlight_drops(comparison.drops, TOP_DROP_COUNT)
+        highlights = select_pref_highlights(
+            comparison.drops,
+            TOP_DROP_COUNT,
+            resolved_prefs,
+            snapshot_date,
+        )
     selected = pick_note_listing(highlights, property_id)
     candidates = highlight_candidates(highlights)
-    snapshot_date = insight.snapshot_date
 
     if insight.headline_kind == "first_day" or selected is None:
         kind = "first_day" if insight.headline_kind == "first_day" else "no_drop"
@@ -197,6 +223,7 @@ def build_note_draft(
             headline_kind=insight.headline_kind,
             selected_property_name="",
             char_count=count_article_chars(markdown),
+            prefs_summary=prefs_summary,
         )
 
     listings = listings_from_payload(current)
@@ -252,6 +279,7 @@ def build_note_draft(
         headline_kind=insight.headline_kind,
         selected_property_name=selected.name,
         char_count=count_article_chars(markdown),
+        prefs_summary=prefs_summary,
     )
 
 
@@ -284,6 +312,8 @@ def note_draft_to_dict(draft: NoteDraft) -> dict[str, Any]:
             for item in draft.candidates
         ],
         "headline_kind": draft.headline_kind,
+        "highlight_source": "your_highlights",
+        "prefs_summary": draft.prefs_summary,
     }
 
 
@@ -355,6 +385,7 @@ def load_note_draft(publish_dir: Path) -> NoteDraft | None:
         headline_kind=str(raw.get("headline_kind") or ""),
         selected_property_name=str(raw.get("selected_property_name") or ""),
         char_count=int(raw.get("char_count") or count_article_chars(markdown)),
+        prefs_summary=str(raw.get("prefs_summary") or ""),
     )
 
 
@@ -365,6 +396,7 @@ def rebuild_note_from_publish_dir(
     context: DropContext | None = None,
     fetch_details: bool = False,
     fetch: FetchFunc | None = None,
+    prefs: BuyerPrefs | None = None,
 ) -> NoteDraft | None:
     current = load_daily_payload(publish_dir / "daily_prices.json")
     if current is None:
@@ -378,4 +410,5 @@ def rebuild_note_from_publish_dir(
         property_id=property_id,
         fetch_details=fetch_details,
         fetch=fetch,
+        prefs=prefs,
     )

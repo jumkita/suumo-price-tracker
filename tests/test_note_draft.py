@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from src.buyer_prefs import BuyerPrefs, save_buyer_prefs, select_pref_highlights
 from src.citywide import compare_citywide
 from src.daily_insight import TOP_DROP_COUNT
 from src.diff import select_highlight_drops
@@ -273,6 +274,118 @@ def test_default_draft_covers_only_rank_one_highlight() -> None:
     assert "新耐震基準" in draft.markdown
     assert "クレストフォルム" not in draft.markdown
     assert article_constraint_errors(draft.markdown) == []
+
+
+def test_note_draft_follows_buyer_prefs_not_citywide_rate() -> None:
+    previous = _payload(
+        "2026-09-07",
+        [2000, 6200],
+        listings=[
+            _listing(
+                1,
+                2000,
+                name="築古安値",
+                ward="足立区 中古マンション",
+                address="東京都足立区",
+                area_sqm=28.0,
+                layout="1K",
+                built_year="1978年",
+                walk_minutes=18,
+            ),
+            _listing(
+                2,
+                6200,
+                name="希望どおり",
+                ward="世田谷区 中古マンション",
+                address="東京都世田谷区",
+                area_sqm=68.0,
+                layout="3LDK",
+                built_year="2015年",
+                walk_minutes=7,
+            ),
+        ],
+    )
+    current = _payload(
+        "2026-09-08",
+        [1500, 5800],
+        listings=[
+            _listing(
+                1,
+                1500,
+                name="築古安値",
+                ward="足立区 中古マンション",
+                address="東京都足立区",
+                area_sqm=28.0,
+                layout="1K",
+                built_year="1978年",
+                walk_minutes=18,
+            ),
+            _listing(
+                2,
+                5800,
+                name="希望どおり",
+                ward="世田谷区 中古マンション",
+                address="東京都世田谷区",
+                area_sqm=68.0,
+                layout="3LDK",
+                built_year="2015年",
+                walk_minutes=7,
+            ),
+        ],
+    )
+    prefs = BuyerPrefs(
+        price_min_man=4000,
+        price_max_man=9000,
+        max_built_age=25,
+        min_area_sqm=55,
+        max_walk_minutes=15,
+        layouts=("2LDK", "3LDK", "4LDK+"),
+    )
+    comparison = compare_citywide(current, previous)
+    assert comparison is not None
+    citywide = select_highlight_drops(comparison.drops, TOP_DROP_COUNT)
+    personal = select_pref_highlights(comparison.drops, TOP_DROP_COUNT, prefs, "2026-09-08")
+    assert citywide[0].name == "築古安値"
+    assert personal[0].name == "希望どおり"
+    draft = build_note_draft(
+        current,
+        previous,
+        context=_empty_context("2026-09-08"),
+        prefs=prefs,
+    )
+    assert draft.selected_property_name == "希望どおり"
+    assert "希望どおり" in draft.title
+    assert "築古安値" not in draft.title
+    assert draft.candidates[0].name == "希望どおり"
+    assert "4000〜9000万円" in draft.prefs_summary
+
+
+def test_write_note_files_reads_saved_buyer_prefs(tmp_path) -> None:
+    previous = _payload(
+        "2026-09-07",
+        [2000, 6200],
+        listings=[
+            _listing(1, 2000, name="築古安値", layout="1K", built_year="1978年", area_sqm=28.0),
+            _listing(2, 6200, name="希望どおり", layout="3LDK", built_year="2015年", area_sqm=68.0),
+        ],
+    )
+    current = _payload(
+        "2026-09-08",
+        [1500, 5800],
+        listings=[
+            _listing(1, 1500, name="築古安値", layout="1K", built_year="1978年", area_sqm=28.0),
+            _listing(2, 5800, name="希望どおり", layout="3LDK", built_year="2015年", area_sqm=68.0),
+        ],
+    )
+    save_buyer_prefs(
+        tmp_path / "buyer_prefs.json",
+        BuyerPrefs(price_min_man=4000, min_area_sqm=55, layouts=("3LDK",)),
+    )
+    write_note_files(tmp_path, current, previous, fetch_details=False)
+    payload = json.loads((tmp_path / "note_draft.json").read_text(encoding="utf-8"))
+    assert payload["highlight_source"] == "your_highlights"
+    assert payload["selected_property_name"] == "希望どおり"
+    assert payload["candidates"][0]["name"] == "希望どおり"
 
 
 def test_switching_property_id_rebuilds_one_listing_draft() -> None:

@@ -787,7 +787,7 @@ def _prefs_panel() -> str:
       <div class="prefs-head">
         <div>
           <h2>希望条件</h2>
-          <p class="sub">エリア・価格・築年を入れると、高額の圏外物件や築古の安値を外して注目を出せます。この端末に保存します。</p>
+          <p class="sub">エリア・価格・築年を入れると、高額の圏外物件や築古の安値を外して注目を出せます。この端末に保存します。毎日のブログ下書きは、保存済みの希望条件のあなたの注目から選びます。</p>
         </div>
         <div class="pref-actions">
           <button type="button" data-pref-preset="family">ファミリー目安</button>
@@ -1473,6 +1473,7 @@ def build_site(
         LISTINGS_INDEX_NAME,
         WARD_UNIT_PRICES_NAME,
         MARKET_TREND_NAME,
+        "buyer_prefs.json",
         dated_index_name(str(latest.get("snapshot_date") or "")),
     ):
         source = publish_dir / name

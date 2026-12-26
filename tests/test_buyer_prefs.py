@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from src.buyer_prefs import (
     BuyerPrefs,
+    buyer_prefs_from_mapping,
     drop_matches_prefs,
     filter_drops_by_prefs,
+    format_buyer_prefs,
     layout_matches,
+    load_buyer_prefs,
+    save_buyer_prefs,
     select_pref_highlights,
 )
 from src.diff import PriceChange
@@ -108,6 +115,53 @@ def test_price_bounds_are_swapped_when_reversed() -> None:
     item = _drop(new=5000, old=5500)
     prefs = BuyerPrefs(price_min_man=8000, price_max_man=4000)
     assert drop_matches_prefs(item, prefs, "2026-10-15") is True
+
+
+def test_save_and_load_buyer_prefs_roundtrip(tmp_path: Path) -> None:
+    path = tmp_path / "buyer_prefs.json"
+    prefs = BuyerPrefs(
+        wards=("世田谷区",),
+        price_min_man=4000,
+        price_max_man=9000,
+        max_built_age=25,
+        min_area_sqm=55,
+        max_walk_minutes=15,
+        layouts=("2LDK", "3LDK", "4LDK+"),
+    )
+    save_buyer_prefs(path, prefs)
+    loaded = load_buyer_prefs(path)
+    assert loaded == prefs.normalized()
+    assert format_buyer_prefs(loaded).startswith("世田谷区")
+
+
+def test_load_buyer_prefs_accepts_pages_camel_case(tmp_path: Path) -> None:
+    path = tmp_path / "buyer_prefs.json"
+    path.write_text(
+        json.dumps(
+            {
+                "wards": ["中野区"],
+                "priceMin": 2500,
+                "priceMax": 6000,
+                "maxAge": 20,
+                "minArea": 40,
+                "maxWalk": 10,
+                "layouts": ["1LDK", "2LDK"],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    loaded = load_buyer_prefs(path)
+    assert loaded.wards == ("中野区",)
+    assert loaded.price_min_man == 2500
+    assert loaded.max_built_age == 20
+    assert loaded.min_area_sqm == 40
+    assert loaded.layouts == ("1LDK", "2LDK")
+
+
+def test_missing_buyer_prefs_file_is_empty(tmp_path: Path) -> None:
+    assert load_buyer_prefs(tmp_path / "missing.json").is_empty()
+    assert buyer_prefs_from_mapping(None).is_empty()
 
 
 def test_layout_matches_sldk_and_four_plus() -> None:

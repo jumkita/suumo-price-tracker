@@ -162,24 +162,43 @@
     }
   }
 
+  function prefsFromSaved(parsed) {
+    return {
+      wards: parsed.wards || [],
+      layouts: parsed.layouts || [],
+      priceMin: parsed.priceMin != null ? parsed.priceMin : parsed.price_min_man,
+      priceMax: parsed.priceMax != null ? parsed.priceMax : parsed.price_max_man,
+      maxAge: parsed.maxAge != null ? parsed.maxAge : parsed.max_built_age,
+      minArea: parsed.minArea != null ? parsed.minArea : parsed.min_area_sqm,
+      maxWalk: parsed.maxWalk != null ? parsed.maxWalk : parsed.max_walk_minutes,
+    };
+  }
+
   function loadSavedPrefs() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return;
-      writePrefs({
-        wards: parsed.wards || [],
-        layouts: parsed.layouts || [],
-        priceMin: parsed.priceMin,
-        priceMax: parsed.priceMax,
-        maxAge: parsed.maxAge,
-        minArea: parsed.minArea,
-        maxWalk: parsed.maxWalk,
-      });
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          writePrefs(prefsFromSaved(parsed));
+          return;
+        }
+      }
     } catch (err) {
       /* ignore broken storage */
     }
+    fetch("data/buyer_prefs.json")
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (parsed) {
+        if (!parsed || typeof parsed !== "object") return;
+        writePrefs(prefsFromSaved(parsed));
+        applyFilters();
+      })
+      .catch(function () {
+        /* published prefs are optional on first paint */
+      });
   }
 
   function layoutToken(text) {

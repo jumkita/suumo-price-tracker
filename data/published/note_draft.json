@@ -70,5 +70,7 @@
       "delta_man": -500
     }
   ],
-  "headline_kind": "small_adjust"
+  "headline_kind": "small_adjust",
+  "highlight_source": "your_highlights",
+  "prefs_summary": "条件なし（全市況）"
 }

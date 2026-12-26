@@ -23,6 +23,8 @@ class DashboardNoteDraft:
     title: str
     markdown: str
     snapshot_date: str = ""
+    prefs_summary: str = ""
+    selected_property_id: str = ""
 
     @property
     def body_markdown(self) -> str:
@@ -42,6 +44,8 @@ def load_dashboard_note_draft(publish_dir: Path) -> DashboardNoteDraft | None:
     title = ""
     markdown = ""
     snapshot_date = ""
+    prefs_summary = ""
+    selected_property_id = ""
     json_path = publish_dir / NOTE_JSON_NAME
     md_path = publish_dir / NOTE_MD_NAME
     if json_path.exists():
@@ -53,6 +57,8 @@ def load_dashboard_note_draft(publish_dir: Path) -> DashboardNoteDraft | None:
             title = str(raw.get("title") or "").strip()
             markdown = str(raw.get("markdown") or "")
             snapshot_date = str(raw.get("snapshot_date") or "").strip()
+            prefs_summary = str(raw.get("prefs_summary") or "").strip()
+            selected_property_id = str(raw.get("selected_property_id") or "").strip()
     if not markdown.strip() and md_path.exists():
         try:
             markdown = md_path.read_text(encoding="utf-8")
@@ -66,6 +72,8 @@ def load_dashboard_note_draft(publish_dir: Path) -> DashboardNoteDraft | None:
         title=title,
         markdown=markdown,
         snapshot_date=snapshot_date,
+        prefs_summary=prefs_summary,
+        selected_property_id=selected_property_id,
     )
 
 
@@ -77,13 +85,18 @@ def render_note_draft_section_html(draft: DashboardNoteDraft | None) -> str:
             f'<p class="empty-note">{html.escape(EMPTY_NOTE_DRAFT_MESSAGE)}</p>'
             "</section>"
         )
+    source_note = "あなたの注目の値下げ率1位です。"
+    if draft.prefs_summary:
+        source_note = f"あなたの注目（{_escape(draft.prefs_summary)}）の値下げ率1位です。"
     date_note = (
         f'<p class="sub">対象日 {_escape(draft.snapshot_date)}。'
+        f"{source_note}"
         "毎日の更新後に、この欄の記事が入れ替わります。"
         "Note への自動保存は任意です。ここからコピーして貼り付けできます。</p>"
         if draft.snapshot_date
         else (
-            '<p class="sub">毎日の更新後に、この欄の記事が入れ替わります。'
+            f'<p class="sub">{source_note}'
+            "毎日の更新後に、この欄の記事が入れ替わります。"
             "Note への自動保存は任意です。ここからコピーして貼り付けできます。</p>"
         )
     )

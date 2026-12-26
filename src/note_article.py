@@ -753,13 +753,13 @@ def fallback_markdown(snapshot_date: str, headline_kind: str) -> tuple[str, str]
         body = (
             f"# {title}\n\n"
             "前日比較ができないため、特定物件のDD記事にはしていません。\n"
-            "翌日以降、市況の注目1位を既定にした1物件記事を出します。\n"
+            "翌日以降、あなたの注目1位を既定にした1物件記事を出します。\n"
         )
         return title, body
     title = f"【{snapshot_date}】Note下書き（注目できる値下げなし）"
     body = (
         f"# {title}\n\n"
-        "本日、率で並べる注目値下げはありませんでした。\n"
+        "本日、あなたの注目に入る値下げはありませんでした。\n"
         "特定物件のDD記事にはしていません。\n"
     )
     return title, body

@@ -43,6 +43,8 @@ def _write_json_draft(publish_dir: Path, *, title: str, markdown: str, snapshot_
         "snapshot_date": snapshot_date,
         "title": title,
         "markdown": markdown,
+        "selected_property_id": "fp-test",
+        "prefs_summary": "条件なし（全市況）",
     }
     (publish_dir / "note_draft.json").write_text(
         json.dumps(payload, ensure_ascii=False),
@@ -62,6 +64,8 @@ def test_load_dashboard_note_draft_reads_published_json(tmp_path: Path) -> None:
     assert draft is not None
     assert draft.title == SAMPLE_TITLE
     assert draft.snapshot_date == "2026-12-24"
+    assert draft.selected_property_id == "fp-test"
+    assert draft.prefs_summary == "条件なし（全市況）"
     assert AUTHOR_PLACEHOLDER in draft.body_markdown
     assert SAMPLE_TITLE in draft.copy_text
     assert "1480万円" in draft.copy_text
@@ -105,6 +109,7 @@ def test_render_note_draft_section_html_shows_title_body_and_placeholder(
     assert AUTHOR_PLACEHOLDER in html
     assert AUTHOR_PLACEHOLDER_NOTE in html
     assert "タイトルと本文をコピー" in html
+    assert "あなたの注目" in html
     assert "<table" not in html
     assert 'id="note-copy-source"' in html
 

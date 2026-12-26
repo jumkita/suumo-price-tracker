@@ -9,10 +9,17 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.buyer_prefs import (
+    BUYER_PREFS_NAME,
+    BuyerPrefs,
+    format_buyer_prefs,
+    load_buyer_prefs,
+    select_pref_highlights,
+)
 from src.citywide import compare_citywide
 from src.daily_insight import TOP_DROP_COUNT, previous_payload
 from src.db import init_db
-from src.diff import drop_rate_pct, format_drop_rate, select_highlight_drops
+from src.diff import drop_rate_pct, format_drop_rate
 from src.history import load_daily_payload
 from src.listing_display import ward_label
 from src.note_article import count_article_chars
@@ -29,8 +36,31 @@ from src.note_draft import (
 from src.note_post import STATUS_JSON_NAME, load_post_status
 
 PUBLISH_DIR = ROOT / "data" / "published"
+NONE_LABEL = "指定なし"
 
 st.set_page_config(page_title="Note下書き", page_icon="📝", layout="centered")
+
+
+def _note_page_prefs() -> BuyerPrefs:
+    if "pref_price_min" not in st.session_state and "pref_wards" not in st.session_state:
+        return load_buyer_prefs(PUBLISH_DIR / BUYER_PREFS_NAME)
+    age_choice = str(st.session_state.get("pref_max_age") or NONE_LABEL)
+    area_choice = str(st.session_state.get("pref_min_area") or NONE_LABEL)
+    walk_choice = str(st.session_state.get("pref_max_walk") or NONE_LABEL)
+    return BuyerPrefs(
+        wards=tuple(st.session_state.get("pref_wards") or ()),
+        price_min_man=int(st.session_state.get("pref_price_min") or 0) or None,
+        price_max_man=int(st.session_state.get("pref_price_max") or 0) or None,
+        max_built_age=None if age_choice == NONE_LABEL else int(age_choice.replace("年以内", "")),
+        min_area_sqm=None
+        if area_choice == NONE_LABEL
+        else float(area_choice.replace("m2以上", "")),
+        max_walk_minutes=None
+        if walk_choice == NONE_LABEL
+        else int(walk_choice.replace("分以内", "")),
+        layouts=tuple(st.session_state.get("pref_layouts") or ()),
+    ).normalized()
+
 init_db()
 
 st.title("Note下書き")
@@ -48,8 +78,11 @@ if current is None:
 snapshot_date = str(current.get("snapshot_date") or "")
 previous = previous_payload(PUBLISH_DIR, snapshot_date)
 comparison = compare_citywide(current, previous)
+prefs = _note_page_prefs()
 highlights = (
-    select_highlight_drops(comparison.drops, TOP_DROP_COUNT) if comparison is not None else []
+    select_pref_highlights(comparison.drops, TOP_DROP_COUNT, prefs, snapshot_date)
+    if comparison is not None
+    else []
 )
 
 selected_property_id = ""
@@ -64,7 +97,7 @@ if highlights:
         labels.append(label)
         id_by_label[label] = item.property_id
     selected_label = st.selectbox(
-        "市況の注目から物件を選ぶ（既定は値下げ率1位）",
+        "あなたの注目から物件を選ぶ（既定は値下げ率1位）",
         labels,
         index=0,
     )
@@ -98,6 +131,7 @@ else:
             comparison=comparison,
             property_id=selected_property_id or None,
             fetch_details=True,
+            prefs=prefs,
         )
 
 dated_md = dated_note_md_name(snapshot_date) if snapshot_date else ""
@@ -143,7 +177,7 @@ if not (PUBLISH_DIR / NOTE_JSON_NAME).exists():
 
 if highlights:
     st.caption(
-        f"候補は市況の注目（値下げ率順・最大{TOP_DROP_COUNT}件）です。"
+        f"候補はあなたの注目（{format_buyer_prefs(prefs)}・値下げ率順・最大{TOP_DROP_COUNT}件）です。"
         "記事本文は選んだ1物件だけを扱います。"
     )
 

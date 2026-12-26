@@ -17,12 +17,16 @@ if str(ROOT) not in sys.path:
 
 from src.buyer_prefs import (
     BUILT_AGE_CHOICES,
+    BUYER_PREFS_NAME,
     LAYOUT_CHOICES,
     MAX_WALK_CHOICES,
     MIN_AREA_CHOICES,
     BuyerPrefs,
     area_pref_choices,
     filter_drops_by_prefs,
+    format_buyer_prefs,
+    load_buyer_prefs,
+    save_buyer_prefs,
     select_pref_highlights,
 )
 from src.citywide import CitywideComparison, WardListing, compare_citywide
@@ -191,18 +195,57 @@ if sync_cols[1].button("最新データを読み込み", type="primary"):
             st.error(f"取込失敗: {exc}")
 
 
-def render_note_draft() -> None:
+def _published_pref_top_id(prefs: BuyerPrefs | None) -> str:
+    payload = load_published_payload()
+    if payload is None:
+        return ""
+    snapshot_date = str(payload.get("snapshot_date") or "")
+    previous = previous_payload(PUBLISH_DIR, snapshot_date)
+    comparison = compare_citywide(payload, previous)
+    if comparison is None:
+        return ""
+    resolved = prefs.normalized() if prefs is not None else load_buyer_prefs(
+        PUBLISH_DIR / BUYER_PREFS_NAME
+    )
+    highlights = select_pref_highlights(
+        comparison.drops,
+        HIGHLIGHT_LIMIT,
+        resolved,
+        snapshot_date,
+    )
+    return highlights[0].property_id if highlights else ""
+
+
+def render_note_draft(prefs: BuyerPrefs | None = None) -> None:
     st.subheader(NOTE_DRAFT_SECTION_TITLE)
     draft = load_dashboard_note_draft(PUBLISH_DIR)
     if draft is None:
         st.info(EMPTY_NOTE_DRAFT_MESSAGE)
         return
     date_label = f"対象日 {draft.snapshot_date}。" if draft.snapshot_date else ""
+    prefs_label = draft.prefs_summary or (
+        format_buyer_prefs(prefs) if prefs is not None else ""
+    )
+    source_label = (
+        f"あなたの注目（{prefs_label}）の値下げ率1位です。"
+        if prefs_label
+        else "あなたの注目の値下げ率1位です。"
+    )
     st.caption(
-        f"{date_label}毎日の更新後に、この欄の記事が入れ替わります。"
+        f"{date_label}{source_label}毎日の更新後に、この欄の記事が入れ替わります。"
         "Note への自動保存は任意です。ここからコピーして貼り付けできます。"
         "著者コメント枠は公開前に手で追記します。"
     )
+    published_top_id = _published_pref_top_id(prefs)
+    if (
+        published_top_id
+        and draft.selected_property_id
+        and published_top_id != draft.selected_property_id
+    ):
+        st.caption(
+            "いまの希望条件でのあなたの注目1位と、表示中の記事の物件が違います。"
+            "記事は次の日次更新で切り替わります。"
+        )
     st.markdown(f"**{draft.title}**")
     st.markdown(draft.body_markdown)
     with st.expander(NOTE_COPY_FALLBACK_SUMMARY):
@@ -334,10 +377,42 @@ def suumo_link(url: str, label: str = "SUUMOで見る") -> None:
         st.markdown(f"[{label}]({url})")
 
 
+def _hydrate_pref_widgets() -> None:
+    if st.session_state.get("prefs_hydrated"):
+        return
+    st.session_state["prefs_hydrated"] = True
+    if "pref_price_min" in st.session_state or "pref_wards" in st.session_state:
+        return
+    prefs = load_buyer_prefs(PUBLISH_DIR / BUYER_PREFS_NAME)
+    st.session_state["pref_wards"] = list(prefs.wards)
+    st.session_state["pref_price_min"] = prefs.price_min_man or 0
+    st.session_state["pref_price_max"] = prefs.price_max_man or 0
+    st.session_state["pref_max_age"] = (
+        f"{prefs.max_built_age}年以内" if prefs.max_built_age is not None else NONE_LABEL
+    )
+    area_label = NONE_LABEL
+    if prefs.min_area_sqm is not None:
+        area_value = (
+            int(prefs.min_area_sqm)
+            if float(prefs.min_area_sqm).is_integer()
+            else prefs.min_area_sqm
+        )
+        area_label = f"{area_value}m2以上"
+    st.session_state["pref_min_area"] = area_label
+    st.session_state["pref_max_walk"] = (
+        f"{prefs.max_walk_minutes}分以内"
+        if prefs.max_walk_minutes is not None
+        else NONE_LABEL
+    )
+    st.session_state["pref_layouts"] = list(prefs.layouts)
+
+
 def read_buyer_prefs() -> BuyerPrefs:
+    _hydrate_pref_widgets()
     st.subheader("希望条件")
     st.caption(
         "エリア・価格・築年を入れると、高額の圏外物件や築古の安値を外して注目を出せます。"
+        "ここで入れた条件は毎日のブログ下書きにも使います。"
     )
     area_labels = [name for name, _kind in area_pref_choices()]
     preset_cols = st.columns(3)
@@ -397,7 +472,7 @@ def read_buyer_prefs() -> BuyerPrefs:
         key="pref_max_walk",
     )
     selected_layouts = st.multiselect("間取り", list(LAYOUT_CHOICES), key="pref_layouts")
-    return BuyerPrefs(
+    prefs = BuyerPrefs(
         wards=tuple(selected_wards),
         price_min_man=int(price_min) or None,
         price_max_man=int(price_max) or None,
@@ -409,7 +484,9 @@ def read_buyer_prefs() -> BuyerPrefs:
         if walk_choice == NONE_LABEL
         else int(walk_choice.replace("分以内", "")),
         layouts=tuple(selected_layouts),
-    )
+    ).normalized()
+    save_buyer_prefs(PUBLISH_DIR / BUYER_PREFS_NAME, prefs)
+    return prefs
 
 
 def render_visit_banner(
@@ -1171,7 +1248,7 @@ def render_dashboard() -> None:
     render_highlights(highlights, bool(drops), context)
     render_coverage(citywide.unit_counts)
     render_insight()
-    render_note_draft()
+    render_note_draft(prefs)
     render_trends()
     render_watchlist(watch_state, matched_drops, context, price_by_id)
     render_drop_table(matched_drops, bool(drops), context)
