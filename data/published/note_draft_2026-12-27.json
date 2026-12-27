@@ -1,0 +1,19 @@
+{
+  "schema_version": 4,
+  "snapshot_date": "2026-12-27",
+  "previous_date": null,
+  "title": "【2026-12-27】Note下書き（初日・物件記事は翌日から）",
+  "markdown": "# 【2026-12-27】Note下書き（初日・物件記事は翌日から）\n\n前日比較ができないため、特定物件のDD記事にはしていません。\n翌日以降、あなたの注目1位を既定にした1物件記事を出します。\n",
+  "selected_property_id": "",
+  "selected_property_name": "",
+  "char_count": 94,
+  "copy_md_path": "data/published/note_draft.md",
+  "copy_json_path": "data/published/note_draft.json",
+  "dated_md_path": "data/published/note_draft_2026-12-27.md",
+  "dated_json_path": "data/published/note_draft_2026-12-27.json",
+  "author_placeholder": "著者コメント",
+  "candidates": [],
+  "headline_kind": "first_day",
+  "highlight_source": "your_highlights",
+  "prefs_summary": "条件なし（全市況）"
+}
