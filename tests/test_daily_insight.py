@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+
 from src.daily_insight import (
     build_daily_insight,
     format_insight_markdown,
+    previous_payload,
     render_insight_html,
     write_insight_files,
 )
@@ -45,6 +48,29 @@ def test_first_day_insight_waits_for_previous() -> None:
     insight = build_daily_insight(_payload("2026-09-08", [5000]), None)
     assert insight.headline_kind == "first_day"
     assert "翌日" in insight.lead
+
+
+def test_previous_payload_uses_latest_earlier_snapshot(tmp_path) -> None:
+    older = _payload("2026-12-24", [5000, 6000])
+    current = _payload("2026-12-27", [4800, 6000])
+    (tmp_path / "daily_prices_2026-12-24.json").write_text(
+        json.dumps(older, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    (tmp_path / "daily_prices_2026-12-27.json").write_text(
+        json.dumps(current, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    previous = previous_payload(tmp_path, "2026-12-27")
+    assert previous is not None
+    assert previous["snapshot_date"] == "2026-12-24"
+    insight = build_daily_insight(current, previous)
+    assert insight.headline_kind != "first_day"
+    assert insight.previous_date == "2026-12-24"
+    assert insight.drop_count == 1
+    markdown = format_insight_markdown(insight)
+    assert "3日分をまとめています" in markdown
+    assert "前回比で売出価格を下げた物件" in markdown
 
 
 def test_small_adjust_headline_for_low_rate_shallow_cuts() -> None:

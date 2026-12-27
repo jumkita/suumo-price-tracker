@@ -10,7 +10,6 @@ import sys
 import time
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,11 +21,12 @@ from src.buyer_prefs import (
     LAYOUT_CHOICES,
     MAX_WALK_CHOICES,
     MIN_AREA_CHOICES,
+    MIN_BUILT_YEAR_CHOICES,
     area_pref_choices,
 )
 from src.citywide import CitywideComparison, WardListing, compare_citywide
 from src.compact_publish import dated_index_name, write_compact_artifacts
-from src.daily_insight import build_daily_insight, render_insight_html
+from src.daily_insight import build_daily_insight, previous_payload, render_insight_html
 from src.drop_context import DropContext, cut_band_label, tenure_band_label
 from src.history import load_daily_payload
 from src.diff import (
@@ -43,6 +43,7 @@ from src.listing_display import (
     area_unit_band,
     built_age_years,
     format_built_age,
+    parse_built_year,
     price_band,
     price_band_start,
     seismic_code,
@@ -733,6 +734,8 @@ def _drop_rows(drops: list[PriceChange], context: DropContext) -> str:
         ]
         if item.relisted:
             attrs.append('data-relisted="1"')
+        built_year = parse_built_year(item.built_year)
+        attrs.append(f'data-built-year="{built_year if built_year is not None else ""}"')
         cells = []
         for key, _label, _col_type, _mode in DROP_COLUMNS:
             text, sort_value, filter_value = values[key]
@@ -819,6 +822,9 @@ def _prefs_panel() -> str:
         </label>
         <label class="pref-field">上限（万円）
           <input id="prefs-price-max" type="number" min="0" step="100" inputmode="numeric" placeholder="例 8000" />
+        </label>
+        <label class="pref-field">竣工年
+          <select id="prefs-min-year">{_select_options(MIN_BUILT_YEAR_CHOICES, "年以降")}</select>
         </label>
         <label class="pref-field">築年
           <select id="prefs-max-age">{_select_options(BUILT_AGE_CHOICES, "年以内")}</select>
@@ -1419,10 +1425,7 @@ def build_site(
         raise RuntimeError("daily_prices.json not found; export first")
 
     snapshot_date = latest.get("snapshot_date")
-    previous = None
-    if snapshot_date:
-        prev_day = (date.fromisoformat(snapshot_date) - timedelta(days=1)).isoformat()
-        previous = load_daily_payload(publish_dir / f"daily_prices_{prev_day}.json")
+    previous = previous_payload(publish_dir, str(snapshot_date)) if snapshot_date else None
 
     histories = build_property_histories(publish_dir)
     comparison = compare_citywide(latest, previous)

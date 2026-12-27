@@ -141,6 +141,8 @@ def test_build_site_writes_index(tmp_path: Path) -> None:
     assert "市況の注目（条件なし）" in html
     assert "値下げ額が大きい物件" not in html
     assert "希望条件" in html
+    assert "prefs-min-year" in html
+    assert "2000年以降" in html
     assert "あなたの注目" in html
     assert "坪単価マップ" in html
     assert "坪単価" in html
@@ -258,6 +260,7 @@ def test_drop_rows_compare_with_same_age_band_and_mark_relisting() -> None:
     assert 'data-gap-filter="相場より10%以上安い"' in html
     assert "千代田区・築11〜20年の坪単価中央値 300万円/坪（10件）と比較" in html
     assert 'data-relisted="1"' in html
+    assert 'data-built-year="2010"' in html
     assert "掲載替え" in html
 
 

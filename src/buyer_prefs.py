@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from src.diff import PriceChange, select_highlight_drops
-from src.listing_display import built_age_years, ward_label
+from src.listing_display import built_age_years, parse_built_year, ward_label
 from src.wards import TOKYO_23_WARDS, TOKYO_CITIES, AreaKind
 
 BUYER_PREFS_NAME = "buyer_prefs.json"
@@ -24,6 +24,7 @@ LAYOUT_CHOICES: tuple[str, ...] = (
     "4LDK+",
 )
 BUILT_AGE_CHOICES: tuple[int, ...] = (10, 15, 20, 25, 30, 40)
+MIN_BUILT_YEAR_CHOICES: tuple[int, ...] = (1990, 1995, 2000, 2005, 2010, 2015, 2020)
 MIN_AREA_CHOICES: tuple[int, ...] = (40, 50, 55, 60, 70, 80)
 MAX_WALK_CHOICES: tuple[int, ...] = (5, 10, 15, 20)
 LAYOUT_TOKEN_PATTERN = re.compile(r"(\d+)(S?L?D?K)", re.IGNORECASE)
@@ -35,6 +36,7 @@ class BuyerPrefs:
     price_min_man: int | None = None
     price_max_man: int | None = None
     max_built_age: int | None = None
+    min_built_year: int | None = None
     min_area_sqm: float | None = None
     max_walk_minutes: int | None = None
     layouts: tuple[str, ...] = ()
@@ -45,6 +47,7 @@ class BuyerPrefs:
             or self.price_min_man is not None
             or self.price_max_man is not None
             or self.max_built_age is not None
+            or self.min_built_year is not None
             or self.min_area_sqm is not None
             or self.max_walk_minutes is not None
             or self.layouts
@@ -62,6 +65,7 @@ class BuyerPrefs:
             price_min_man=low,
             price_max_man=high,
             max_built_age=self.max_built_age,
+            min_built_year=self.min_built_year,
             min_area_sqm=self.min_area_sqm,
             max_walk_minutes=self.max_walk_minutes,
             layouts=layouts,
@@ -124,6 +128,10 @@ def drop_matches_prefs(
     if prefs.max_built_age is not None:
         age = built_age_years(change.built_year, snapshot_date)
         if age is None or age > prefs.max_built_age:
+            return False
+    if prefs.min_built_year is not None:
+        year = parse_built_year(change.built_year)
+        if year is None or year < prefs.min_built_year:
             return False
     if prefs.min_area_sqm is not None:
         if change.area_sqm is None or change.area_sqm < prefs.min_area_sqm:
@@ -189,6 +197,7 @@ def buyer_prefs_from_mapping(raw: dict[str, Any] | None) -> BuyerPrefs:
     price_min = raw.get("price_min_man", raw.get("priceMin"))
     price_max = raw.get("price_max_man", raw.get("priceMax"))
     max_age = raw.get("max_built_age", raw.get("maxAge"))
+    min_year = raw.get("min_built_year", raw.get("minBuiltYear"))
     min_area = raw.get("min_area_sqm", raw.get("minArea"))
     max_walk = raw.get("max_walk_minutes", raw.get("maxWalk"))
     return BuyerPrefs(
@@ -196,6 +205,7 @@ def buyer_prefs_from_mapping(raw: dict[str, Any] | None) -> BuyerPrefs:
         price_min_man=_optional_int(price_min),
         price_max_man=_optional_int(price_max),
         max_built_age=_optional_int(max_age),
+        min_built_year=_optional_int(min_year),
         min_area_sqm=_optional_float(min_area),
         max_walk_minutes=_optional_int(max_walk),
         layouts=_string_tuple(raw.get("layouts")),
@@ -217,6 +227,7 @@ def buyer_prefs_to_mapping(prefs: BuyerPrefs) -> dict[str, Any]:
         "price_min_man": prefs.price_min_man,
         "price_max_man": prefs.price_max_man,
         "max_built_age": prefs.max_built_age,
+        "min_built_year": prefs.min_built_year,
         "min_area_sqm": area_value,
         "max_walk_minutes": prefs.max_walk_minutes,
         "layouts": list(prefs.layouts),
@@ -260,6 +271,8 @@ def format_buyer_prefs(prefs: BuyerPrefs) -> str:
         low = str(prefs.price_min_man) if prefs.price_min_man is not None else "下限なし"
         high = str(prefs.price_max_man) if prefs.price_max_man is not None else "上限なし"
         parts.append(f"{low}〜{high}万円")
+    if prefs.min_built_year is not None:
+        parts.append(f"{prefs.min_built_year}年以降")
     if prefs.max_built_age is not None:
         parts.append(f"築{prefs.max_built_age}年以内")
     if prefs.min_area_sqm is not None:

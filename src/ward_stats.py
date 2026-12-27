@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from src.buyer_prefs import BuyerPrefs, layout_matches
-from src.listing_display import built_age_years, ward_label
+from src.listing_display import built_age_years, parse_built_year, ward_label
 from src.listing_fields import parse_walk_minutes
 from src.scraper.suumo import listing_key
 from src.town_address import align_town_to_geo, geo_town_stems, town_key, town_names
@@ -173,6 +173,10 @@ def listing_matches_prefs(
     if prefs.max_built_age is not None:
         age = built_age_years(listing.built_year, snapshot_date)
         if age is None or age > prefs.max_built_age:
+            return False
+    if prefs.min_built_year is not None:
+        year = parse_built_year(listing.built_year)
+        if year is None or year < prefs.min_built_year:
             return False
     if prefs.min_area_sqm is not None:
         if listing.area_sqm is None or listing.area_sqm < prefs.min_area_sqm:

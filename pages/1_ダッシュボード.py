@@ -21,6 +21,7 @@ from src.buyer_prefs import (
     LAYOUT_CHOICES,
     MAX_WALK_CHOICES,
     MIN_AREA_CHOICES,
+    MIN_BUILT_YEAR_CHOICES,
     BuyerPrefs,
     area_pref_choices,
     filter_drops_by_prefs,
@@ -378,15 +379,19 @@ def suumo_link(url: str, label: str = "SUUMOで見る") -> None:
 
 
 def _hydrate_pref_widgets() -> None:
-    if st.session_state.get("prefs_hydrated"):
+    prefs = load_buyer_prefs(PUBLISH_DIR / BUYER_PREFS_NAME)
+    needs_hydrate = (not st.session_state.get("prefs_hydrated")) or (
+        "pref_min_built_year" not in st.session_state
+    )
+    if not needs_hydrate:
         return
     st.session_state["prefs_hydrated"] = True
-    if "pref_price_min" in st.session_state or "pref_wards" in st.session_state:
-        return
-    prefs = load_buyer_prefs(PUBLISH_DIR / BUYER_PREFS_NAME)
     st.session_state["pref_wards"] = list(prefs.wards)
     st.session_state["pref_price_min"] = prefs.price_min_man or 0
     st.session_state["pref_price_max"] = prefs.price_max_man or 0
+    st.session_state["pref_min_built_year"] = (
+        f"{prefs.min_built_year}年以降" if prefs.min_built_year is not None else NONE_LABEL
+    )
     st.session_state["pref_max_age"] = (
         f"{prefs.max_built_age}年以内" if prefs.max_built_age is not None else NONE_LABEL
     )
@@ -419,6 +424,7 @@ def read_buyer_prefs() -> BuyerPrefs:
     if preset_cols[0].button("ファミリー目安"):
         st.session_state["pref_price_min"] = 4000
         st.session_state["pref_price_max"] = 9000
+        st.session_state["pref_min_built_year"] = NONE_LABEL
         st.session_state["pref_max_age"] = "25年以内"
         st.session_state["pref_min_area"] = "55m2以上"
         st.session_state["pref_max_walk"] = "15分以内"
@@ -427,6 +433,7 @@ def read_buyer_prefs() -> BuyerPrefs:
     if preset_cols[1].button("コンパクト"):
         st.session_state["pref_price_min"] = 2500
         st.session_state["pref_price_max"] = 6000
+        st.session_state["pref_min_built_year"] = NONE_LABEL
         st.session_state["pref_max_age"] = "20年以内"
         st.session_state["pref_min_area"] = "40m2以上"
         st.session_state["pref_max_walk"] = "10分以内"
@@ -437,6 +444,7 @@ def read_buyer_prefs() -> BuyerPrefs:
             "pref_wards",
             "pref_price_min",
             "pref_price_max",
+            "pref_min_built_year",
             "pref_max_age",
             "pref_min_area",
             "pref_max_walk",
@@ -455,18 +463,23 @@ def read_buyer_prefs() -> BuyerPrefs:
     price_max = price_cols[1].number_input(
         "上限（万円）", min_value=0, step=100, key="pref_price_max"
     )
-    age_cols = st.columns(3)
-    age_choice = age_cols[0].selectbox(
+    age_cols = st.columns(4)
+    year_choice = age_cols[0].selectbox(
+        "竣工年",
+        [NONE_LABEL] + [f"{value}年以降" for value in MIN_BUILT_YEAR_CHOICES],
+        key="pref_min_built_year",
+    )
+    age_choice = age_cols[1].selectbox(
         "築年",
         [NONE_LABEL] + [f"{value}年以内" for value in BUILT_AGE_CHOICES],
         key="pref_max_age",
     )
-    area_choice = age_cols[1].selectbox(
+    area_choice = age_cols[2].selectbox(
         "面積",
         [NONE_LABEL] + [f"{value}m2以上" for value in MIN_AREA_CHOICES],
         key="pref_min_area",
     )
-    walk_choice = age_cols[2].selectbox(
+    walk_choice = age_cols[3].selectbox(
         "駅徒歩",
         [NONE_LABEL] + [f"{value}分以内" for value in MAX_WALK_CHOICES],
         key="pref_max_walk",
@@ -476,6 +489,9 @@ def read_buyer_prefs() -> BuyerPrefs:
         wards=tuple(selected_wards),
         price_min_man=int(price_min) or None,
         price_max_man=int(price_max) or None,
+        min_built_year=None
+        if year_choice == NONE_LABEL
+        else int(year_choice.replace("年以降", "")),
         max_built_age=None if age_choice == NONE_LABEL else int(age_choice.replace("年以内", "")),
         min_area_sqm=None
         if area_choice == NONE_LABEL

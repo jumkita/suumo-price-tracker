@@ -93,6 +93,12 @@ def test_prefs_filter_changes_ward_unit_prices() -> None:
     chiyoda = next(row for row in summary["wards"] if row["ward"] == "千代田区")
     assert hachioji["priced_count"] == 0
     assert chiyoda["priced_count"] == 2
+    newer_only = filter_listings_by_prefs(
+        listings,
+        BuyerPrefs(min_built_year=2000),
+        "2026-10-15",
+    )
+    assert {item.listing_id for item in newer_only} == {"nc_1", "nc_2", "nc_3"}
 
 
 def test_listings_index_keeps_town_and_aggregates_within_ward() -> None:

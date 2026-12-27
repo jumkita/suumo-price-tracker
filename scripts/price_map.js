@@ -3,7 +3,7 @@
   // The stored day becomes part of the dated index URL, so only plain dates are used.
   var ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
   var WATCHLIST_KEY = "suumo-watchlist-v1";
-  var PREFS_KEY = "suumo-buyer-prefs-v1";
+  var PREFS_KEY = "suumo-buyer-prefs-v2";
   var LOW_FILL = [232, 243, 239];
   var HIGH_FILL = [15, 92, 76];
   var NO_DATA_FILL = "#e6e0d6";
@@ -91,11 +91,12 @@
     var saved = readJson(PREFS_KEY, {});
     return {
       wards: saved.wards || [],
-      priceMin: saved.priceMin,
-      priceMax: saved.priceMax,
-      maxAge: saved.maxAge,
-      minArea: saved.minArea,
-      maxWalk: saved.maxWalk,
+      priceMin: saved.priceMin != null ? saved.priceMin : saved.price_min_man,
+      priceMax: saved.priceMax != null ? saved.priceMax : saved.price_max_man,
+      minBuiltYear: saved.minBuiltYear != null ? saved.minBuiltYear : saved.min_built_year,
+      maxAge: saved.maxAge != null ? saved.maxAge : saved.max_built_age,
+      minArea: saved.minArea != null ? saved.minArea : saved.min_area_sqm,
+      maxWalk: saved.maxWalk != null ? saved.maxWalk : saved.max_walk_minutes,
       layouts: saved.layouts || [],
     };
   }
@@ -105,6 +106,7 @@
       (!prefs.wards || !prefs.wards.length) &&
       prefs.priceMin == null &&
       prefs.priceMax == null &&
+      prefs.minBuiltYear == null &&
       prefs.maxAge == null &&
       prefs.minArea == null &&
       prefs.maxWalk == null &&
@@ -153,6 +155,11 @@
     }
     if (prefs.priceMax != null && (item.price_man == null || item.price_man > prefs.priceMax)) {
       return false;
+    }
+    if (prefs.minBuiltYear != null) {
+      var yearMatch = String(item.built_year || "").match(/(1[89]\d{2}|20\d{2})/);
+      var year = yearMatch ? Number(yearMatch[1]) : null;
+      if (year == null || year < prefs.minBuiltYear) return false;
     }
     if (prefs.maxAge != null) {
       var age = builtAge(item.built_year);

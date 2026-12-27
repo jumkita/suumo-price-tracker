@@ -536,7 +536,7 @@ def _price_block(
     rate = drop_rate_pct(item)
     if item.old_price_man is not None and item.new_price_man is not None and rate is not None:
         lines.append(
-            f"前日は**{format_man(item.old_price_man)}**から**{format_man(item.new_price_man)}**"
+            f"前回は**{format_man(item.old_price_man)}**から**{format_man(item.new_price_man)}**"
             f"（{rate:.1f}%）。"
         )
     deal_bits = []

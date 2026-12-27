@@ -111,6 +111,16 @@ def test_missing_fields_fail_strict_constraints() -> None:
     assert drop_matches_prefs(unknown_age, prefs, "2026-10-15") is False
 
 
+def test_min_built_year_keeps_2000_and_drops_older() -> None:
+    older = _drop(property_id="old", built_year="1999年", new=8000, old=9000)
+    year_2000 = _drop(property_id="y2000", built_year="2000年", new=8000, old=9000)
+    newer = _drop(property_id="new", built_year="2012年", new=8000, old=9000)
+    prefs = BuyerPrefs(min_built_year=2000, min_area_sqm=50, price_max_man=10000)
+    matched = filter_drops_by_prefs([older, year_2000, newer], prefs, "2026-12-27")
+    assert [item.property_id for item in matched] == ["y2000", "new"]
+    assert drop_matches_prefs(_drop(built_year=""), prefs, "2026-12-27") is False
+
+
 def test_price_bounds_are_swapped_when_reversed() -> None:
     item = _drop(new=5000, old=5500)
     prefs = BuyerPrefs(price_min_man=8000, price_max_man=4000)
@@ -124,6 +134,7 @@ def test_save_and_load_buyer_prefs_roundtrip(tmp_path: Path) -> None:
         price_min_man=4000,
         price_max_man=9000,
         max_built_age=25,
+        min_built_year=2000,
         min_area_sqm=55,
         max_walk_minutes=15,
         layouts=("2LDK", "3LDK", "4LDK+"),
@@ -132,6 +143,7 @@ def test_save_and_load_buyer_prefs_roundtrip(tmp_path: Path) -> None:
     loaded = load_buyer_prefs(path)
     assert loaded == prefs.normalized()
     assert format_buyer_prefs(loaded).startswith("世田谷区")
+    assert "2000年以降" in format_buyer_prefs(loaded)
 
 
 def test_load_buyer_prefs_accepts_pages_camel_case(tmp_path: Path) -> None:
@@ -143,6 +155,7 @@ def test_load_buyer_prefs_accepts_pages_camel_case(tmp_path: Path) -> None:
                 "priceMin": 2500,
                 "priceMax": 6000,
                 "maxAge": 20,
+                "minBuiltYear": 2000,
                 "minArea": 40,
                 "maxWalk": 10,
                 "layouts": ["1LDK", "2LDK"],
@@ -155,6 +168,7 @@ def test_load_buyer_prefs_accepts_pages_camel_case(tmp_path: Path) -> None:
     assert loaded.wards == ("中野区",)
     assert loaded.price_min_man == 2500
     assert loaded.max_built_age == 20
+    assert loaded.min_built_year == 2000
     assert loaded.min_area_sqm == 40
     assert loaded.layouts == ("1LDK", "2LDK")
 

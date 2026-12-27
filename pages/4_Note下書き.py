@@ -44,6 +44,7 @@ st.set_page_config(page_title="Note下書き", page_icon="📝", layout="centere
 def _note_page_prefs() -> BuyerPrefs:
     if "pref_price_min" not in st.session_state and "pref_wards" not in st.session_state:
         return load_buyer_prefs(PUBLISH_DIR / BUYER_PREFS_NAME)
+    year_choice = str(st.session_state.get("pref_min_built_year") or NONE_LABEL)
     age_choice = str(st.session_state.get("pref_max_age") or NONE_LABEL)
     area_choice = str(st.session_state.get("pref_min_area") or NONE_LABEL)
     walk_choice = str(st.session_state.get("pref_max_walk") or NONE_LABEL)
@@ -51,6 +52,9 @@ def _note_page_prefs() -> BuyerPrefs:
         wards=tuple(st.session_state.get("pref_wards") or ()),
         price_min_man=int(st.session_state.get("pref_price_min") or 0) or None,
         price_max_man=int(st.session_state.get("pref_price_max") or 0) or None,
+        min_built_year=None
+        if year_choice == NONE_LABEL
+        else int(year_choice.replace("年以降", "")),
         max_built_age=None if age_choice == NONE_LABEL else int(age_choice.replace("年以内", "")),
         min_area_sqm=None
         if area_choice == NONE_LABEL

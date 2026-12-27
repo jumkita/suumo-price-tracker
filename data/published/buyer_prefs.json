@@ -1,9 +1,10 @@
 {
   "wards": [],
   "price_min_man": null,
-  "price_max_man": null,
+  "price_max_man": 10000,
   "max_built_age": null,
-  "min_area_sqm": null,
+  "min_built_year": 2000,
+  "min_area_sqm": 50,
   "max_walk_minutes": null,
   "layouts": []
 }

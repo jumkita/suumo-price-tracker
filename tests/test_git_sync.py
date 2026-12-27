@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -100,6 +101,51 @@ def test_push_with_rebase_succeeds_when_remote_moved(tmp_path: Path) -> None:
     names = _git(origin, "ls-tree", "-r", "main", "--name-only")
     assert "remote.txt" in names
     assert "local.txt" in names
+
+
+def _commit_published(repo: Path, relative: str, content: str, message: str) -> None:
+    path = repo / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    _git(repo, "add", relative)
+    _git(repo, "commit", "-m", message)
+
+
+def test_push_with_rebase_keeps_generated_publish_files(tmp_path: Path) -> None:
+    origin, worker, other = _setup_origin(tmp_path)
+
+    _commit_published(
+        other,
+        "data/published/note_draft.json",
+        '{"title":"remote draft"}\n',
+        "remote note draft",
+    )
+    _commit_published(
+        other,
+        "data/published/buyer_prefs.json",
+        '{"price_max_man":10000}\n',
+        "remote prefs",
+    )
+    _git(other, "push", "origin", "HEAD:main")
+
+    _commit_published(
+        worker,
+        "data/published/note_draft.json",
+        '{"title":"scrape draft"}\n',
+        "daily scrape",
+    )
+    _commit_published(
+        worker,
+        "data/published/buyer_prefs.json",
+        '{"price_max_man":1}\n',
+        "stale scrape prefs",
+    )
+    push_with_rebase(worker, remote="origin", branch="main", retry_sleep_sec=0)
+
+    note = _git(origin, "show", "main:data/published/note_draft.json")
+    prefs = _git(origin, "show", "main:data/published/buyer_prefs.json")
+    assert "scrape draft" in note
+    assert json.loads(prefs)["price_max_man"] == 10000
 
 
 def test_push_with_rebase_aborts_on_conflict(tmp_path: Path) -> None:

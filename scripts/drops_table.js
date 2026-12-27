@@ -9,7 +9,7 @@
   var picksEmpty = document.getElementById("my-picks-empty");
   var cardsMount = document.getElementById("drop-cards");
   var summaryEl = document.getElementById("prefs-summary");
-  var STORAGE_KEY = "suumo-buyer-prefs-v1";
+  var STORAGE_KEY = "suumo-buyer-prefs-v2";
   var HIGHLIGHT_LIMIT = 7;
   var sortKey = "rate";
   var sortDir = -1;
@@ -20,6 +20,7 @@
       wards: [],
       priceMin: 4000,
       priceMax: 9000,
+      minBuiltYear: null,
       maxAge: 25,
       minArea: 55,
       maxWalk: 15,
@@ -29,6 +30,7 @@
       wards: [],
       priceMin: 2500,
       priceMax: 6000,
+      minBuiltYear: null,
       maxAge: 20,
       minArea: 40,
       maxWalk: 10,
@@ -92,6 +94,7 @@
       wards: [],
       priceMin: null,
       priceMax: null,
+      minBuiltYear: null,
       maxAge: null,
       minArea: null,
       maxWalk: null,
@@ -105,6 +108,7 @@
     prefs.layouts = checkedValues("pref-layout");
     prefs.priceMin = parseOptionalNumber("prefs-price-min");
     prefs.priceMax = parseOptionalNumber("prefs-price-max");
+    prefs.minBuiltYear = parseOptionalNumber("prefs-min-year");
     prefs.maxAge = parseOptionalNumber("prefs-max-age");
     prefs.minArea = parseOptionalNumber("prefs-min-area");
     prefs.maxWalk = parseOptionalNumber("prefs-max-walk");
@@ -137,6 +141,7 @@
     setChecked("pref-layout", prefs.layouts || []);
     setOptional("prefs-price-min", prefs.priceMin);
     setOptional("prefs-price-max", prefs.priceMax);
+    setOptional("prefs-min-year", prefs.minBuiltYear);
     setOptional("prefs-max-age", prefs.maxAge);
     setOptional("prefs-min-area", prefs.minArea);
     setOptional("prefs-max-walk", prefs.maxWalk);
@@ -147,6 +152,7 @@
       (!prefs.wards || !prefs.wards.length) &&
       prefs.priceMin == null &&
       prefs.priceMax == null &&
+      prefs.minBuiltYear == null &&
       prefs.maxAge == null &&
       prefs.minArea == null &&
       prefs.maxWalk == null &&
@@ -168,6 +174,7 @@
       layouts: parsed.layouts || [],
       priceMin: parsed.priceMin != null ? parsed.priceMin : parsed.price_min_man,
       priceMax: parsed.priceMax != null ? parsed.priceMax : parsed.price_max_man,
+      minBuiltYear: parsed.minBuiltYear != null ? parsed.minBuiltYear : parsed.min_built_year,
       maxAge: parsed.maxAge != null ? parsed.maxAge : parsed.max_built_age,
       minArea: parsed.minArea != null ? parsed.minArea : parsed.min_area_sqm,
       maxWalk: parsed.maxWalk != null ? parsed.maxWalk : parsed.max_walk_minutes,
@@ -237,6 +244,11 @@
     var price = rowNumber(row, "new");
     if (prefs.priceMin != null && (price == null || price < prefs.priceMin)) return false;
     if (prefs.priceMax != null && (price == null || price > prefs.priceMax)) return false;
+    if (prefs.minBuiltYear != null) {
+      var yearRaw = row.getAttribute("data-built-year");
+      var year = yearRaw == null || yearRaw === "" ? null : Number(yearRaw);
+      if (year == null || Number.isNaN(year) || year < prefs.minBuiltYear) return false;
+    }
     if (prefs.maxAge != null) {
       var age = rowNumber(row, "built");
       if (age == null || age > prefs.maxAge) return false;
@@ -397,6 +409,7 @@
     if (prefs.priceMin != null || prefs.priceMax != null) {
       parts.push((prefs.priceMin || "下限なし") + "〜" + (prefs.priceMax || "上限なし") + "万円");
     }
+    if (prefs.minBuiltYear != null) parts.push(prefs.minBuiltYear + "年以降");
     if (prefs.maxAge != null) parts.push("築" + prefs.maxAge + "年以内");
     if (prefs.minArea != null) parts.push(prefs.minArea + "m2以上");
     if (prefs.maxWalk != null) parts.push("徒歩" + prefs.maxWalk + "分以内");
@@ -596,6 +609,7 @@
         wards: current.wards,
         priceMin: preset.priceMin,
         priceMax: preset.priceMax,
+        minBuiltYear: preset.minBuiltYear,
         maxAge: preset.maxAge,
         minArea: preset.minArea,
         maxWalk: preset.maxWalk,

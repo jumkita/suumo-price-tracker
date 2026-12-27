@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import json
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 from statistics import median
 from typing import Any, Literal, Never
@@ -19,7 +19,7 @@ from src.diff import (
     format_man,
     select_highlight_drops,
 )
-from src.history import load_daily_payload
+from src.history import load_daily_payload, load_dated_payloads
 from src.listing_display import ward_label
 from src.wards import classify_tokyo_area
 
@@ -126,11 +126,21 @@ def build_daily_insight(
 
 
 def previous_payload(publish_dir: Path, snapshot_date: str) -> dict[str, Any] | None:
+    """Return the latest snapshot before this date, even if some days are missing."""
     try:
-        prev_day = (date.fromisoformat(snapshot_date) - timedelta(days=1)).isoformat()
+        date.fromisoformat(snapshot_date)
     except ValueError:
         return None
-    return load_daily_payload(publish_dir / f"daily_prices_{prev_day}.json")
+    previous = None
+    for payload in load_dated_payloads(publish_dir):
+        day = str(payload.get("snapshot_date") or "")
+        if not day:
+            continue
+        if day < snapshot_date:
+            previous = payload
+            continue
+        break
+    return previous
 
 
 def write_insight_files(
@@ -259,7 +269,14 @@ def _from_comparison(
             drop_rate_pct=drop_rate,
             median_drop_pct=median_drop_pct,
         ),
-        lead=_lead_text(comparison, drop_rate, median_drop_man, median_drop_pct),
+        lead=_lead_text(
+            comparison,
+            drop_rate,
+            median_drop_man,
+            median_drop_pct,
+            previous_date=previous_date,
+            snapshot_date=snapshot_date,
+        ),
         caveat=_caveat_text(comparison, previous_date, snapshot_date),
         can_say=_can_say_text(kind, comparison, median_drop_man, median_drop_pct),
         cannot_say=_cannot_say_text(comparison),
@@ -344,11 +361,25 @@ def _headline_text(
             raise ValueError(unreachable)
 
 
+def _comparison_gap_days(previous_date: str | None, snapshot_date: str) -> int | None:
+    if not previous_date:
+        return None
+    try:
+        previous = date.fromisoformat(previous_date)
+        current = date.fromisoformat(snapshot_date)
+    except ValueError:
+        return None
+    return (current - previous).days
+
+
 def _lead_text(
     comparison: CitywideComparison,
     drop_rate: float | None,
     median_drop_man: int | None,
     median_drop_pct: float | None,
+    *,
+    previous_date: str | None = None,
+    snapshot_date: str = "",
 ) -> str:
     if comparison.matched_count == 0:
         return "同じ掲載として突合できる物件がありません。"
@@ -361,8 +392,10 @@ def _lead_text(
     median_text = format_man(median_drop_man) if median_drop_man is not None else "-"
     pct_text = f"{median_drop_pct:.1f}%" if median_drop_pct is not None else "-"
     rate_text = f"{drop_rate:.2f}%" if drop_rate is not None else "-"
+    gap_days = _comparison_gap_days(previous_date, snapshot_date)
+    change_label = "前回比" if gap_days is not None and gap_days > 1 else "前日比"
     parts = [
-        f"前日比で売出価格を下げた物件は{len(comparison.drops)}件（継続掲載の{rate_text}）です。",
+        f"{change_label}で売出価格を下げた物件は{len(comparison.drops)}件（継続掲載の{rate_text}）です。",
         f"継続掲載の{unchanged_pct:.0f}%は同額で、下げ幅の中央値は{median_text}（旧価格比{pct_text}）です。",
     ]
     if comparison.matched_avg_old is not None and comparison.matched_avg_new is not None:
@@ -418,7 +451,14 @@ def _caveat_text(
     previous_date: str | None,
     snapshot_date: str,
 ) -> str:
-    span = f"{previous_date or '-'} → {snapshot_date} の1日比較です。"
+    gap_days = _comparison_gap_days(previous_date, snapshot_date)
+    if gap_days is not None and gap_days > 1:
+        span = (
+            f"{previous_date or '-'} → {snapshot_date} の比較です。"
+            f"途中の保存が欠けているため、{gap_days}日分をまとめています。"
+        )
+    else:
+        span = f"{previous_date or '-'} → {snapshot_date} の1日比較です。"
     new_note = _new_watch_note(comparison)
     if comparison.prev_listing_count <= 0:
         return span + " 掲載件数の変化はまだ評価できません。" + new_note
