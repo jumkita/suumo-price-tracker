@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T13:59:56+09:00",
-  "snapshot_date": "2026-12-29",
+  "generated_at": "2026-12-30T12:07:56+09:00",
+  "snapshot_date": "2026-12-30",
   "timezone": "Asia/Tokyo",
   "db_path": "/home/runner/work/suumo-price-tracker/suumo-price-tracker/data/prices.db",
   "config_count": 49,
-  "listing_count": 19721,
+  "listing_count": 19719,
   "configs": [
     {
       "name": "千代田区 中古マンション",
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13101&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 417,
-      "fetched_at": "2026-12-29T12:57:20",
+      "listing_count": 416,
+      "fetched_at": "2026-12-30T11:07:35",
       "listings": [
         {
           "property_id": "fp_30a3f175547fa55c",
@@ -3929,19 +3929,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_chiyoda/nc_21667430/"
         },
         {
-          "property_id": "fp_fa7676425a932b01",
-          "name": "レグノ・グランデ一番町タワー",
-          "address": "東京都千代田区一番町",
-          "price_man": 17480,
-          "area_sqm": 54.98,
-          "layout": "1LDK",
-          "built_year": "2008年4月",
-          "station": "東京メトロ半蔵門線「半蔵門」徒歩2分",
-          "walk_minutes": 2,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_chiyoda/nc_21747841/"
-        },
-        {
           "property_id": "fp_be46f0cbb179283e",
           "name": "レフィール千代田神保町",
           "address": "東京都千代田区神田神保町３",
@@ -5443,8 +5430,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13102&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 928,
-      "fetched_at": "2026-12-29T13:00:05",
+      "listing_count": 927,
+      "fetched_at": "2026-12-30T11:10:16",
       "listings": [
         {
           "property_id": "fp_aeec0ff1aed5fff4",
@@ -8427,7 +8414,7 @@
           "property_id": "fp_121f42a78efbc0ba",
           "name": "グリーンコーポ月島",
           "address": "東京都中央区月島４",
-          "price_man": 8490,
+          "price_man": 8290,
           "area_sqm": 64.53,
           "layout": "3LDK",
           "built_year": "1982年2月",
@@ -9306,19 +9293,6 @@
           "walk_minutes": 13,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_chuo/nc_22510768/"
-        },
-        {
-          "property_id": "fp_160e882d1c898269",
-          "name": "ザ・パークハウス晴海タワーズクロノレジデンス",
-          "address": "東京都中央区晴海２",
-          "price_man": 13000,
-          "area_sqm": 74.47,
-          "layout": "3LDK",
-          "built_year": "2013年10月",
-          "station": "都営大江戸線「勝どき」徒歩12分",
-          "walk_minutes": 12,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_chuo/nc_22311801/"
         },
         {
           "property_id": "fp_4820904e5b841ea3",
@@ -11128,19 +11102,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_chuo/nc_22307527/"
         },
         {
-          "property_id": "fp_57a9ebaa8d070491",
-          "name": "ドゥ・トゥール ＷＥＳＴ",
-          "address": "東京都中央区晴海３",
-          "price_man": 12800,
-          "area_sqm": 66.57,
-          "layout": "2LDK",
-          "built_year": "2015年10月",
-          "station": "都営大江戸線「勝どき」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_chuo/nc_21537810/"
-        },
-        {
           "property_id": "fp_0e6bee3ed7b0efe6",
           "name": "ドゥ・トゥールWEST",
           "address": "東京都中央区晴海３-13-2",
@@ -11152,6 +11113,19 @@
           "walk_minutes": 5,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_chuo/nc_21724213/"
+        },
+        {
+          "property_id": "fp_57a9ebaa8d070491",
+          "name": "ドゥ・トゥール（ＤＥＵＸ ＴＯＵＲＳ）ＷＥＳＴ",
+          "address": "東京都中央区晴海３",
+          "price_man": 11000,
+          "area_sqm": 66.57,
+          "layout": "2LDK",
+          "built_year": "2015年9月",
+          "station": "都営大江戸線「勝どき」徒歩5分",
+          "walk_minutes": 5,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_chuo/nc_21425359/"
         },
         {
           "property_id": "fp_37614c925108cc23",
@@ -17518,7 +17492,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 970,
-      "fetched_at": "2026-12-29T13:02:52",
+      "fetched_at": "2026-12-30T11:12:58",
       "listings": [
         {
           "property_id": "fp_5f98fd2c8ad7b310",
@@ -18667,7 +18641,7 @@
         {
           "property_id": "fp_f30b50c8b7c03c67",
           "name": "インペリアル広尾",
-          "address": "東京都港区南麻布４",
+          "address": "東京都港区南麻布４-11-35",
           "price_man": 8980,
           "area_sqm": 57.19,
           "layout": "2LDK",
@@ -18675,7 +18649,7 @@
           "station": "東京メトロ日比谷線「広尾」徒歩9分",
           "walk_minutes": 9,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_20674311/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22410263/"
         },
         {
           "property_id": "fp_563ba589ed2d313a",
@@ -19559,7 +19533,7 @@
           "station": "ＪＲ山手線「田町」徒歩12分",
           "walk_minutes": 12,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22459068/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22530435/"
         },
         {
           "property_id": "fp_91ebdf20a9062267",
@@ -20080,6 +20054,19 @@
           "walk_minutes": 9,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_21700418/"
+        },
+        {
+          "property_id": "fp_15b844074b07cee5",
+          "name": "グランドメゾン白金の杜ザ・タワー",
+          "address": "東京都港区白金６",
+          "price_man": 22000,
+          "area_sqm": 70.96,
+          "layout": "2LDK",
+          "built_year": "2015年5月",
+          "station": "東京メトロ南北線「白金台」徒歩10分",
+          "walk_minutes": 10,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22425457/"
         },
         {
           "property_id": "fp_3e73479cd80b704d",
@@ -20758,19 +20745,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_21470322/"
         },
         {
-          "property_id": "fp_265b31f8d6e64132",
-          "name": "ザ・パークハウス芝御成門",
-          "address": "東京都港区新橋６-12-4",
-          "price_man": 14900,
-          "area_sqm": 55.22,
-          "layout": "2LDK",
-          "built_year": "2026年3月",
-          "station": "都営三田線「御成門」徒歩4分",
-          "walk_minutes": 4,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22086141/"
-        },
-        {
           "property_id": "fp_a07c8da836d95d84",
           "name": "ザ・パークハウス西麻布霞町",
           "address": "東京都港区西麻布３",
@@ -21077,10 +21051,10 @@
           "area_sqm": 82.77,
           "layout": "3LDK",
           "built_year": "2008年4月",
-          "station": "ＪＲ山手線「品川」徒歩11分",
-          "walk_minutes": 11,
+          "station": "ＪＲ山手線「品川」徒歩13分",
+          "walk_minutes": 13,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_20425430/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_20882139/"
         },
         {
           "property_id": "fp_9fe3bf9de28b2945",
@@ -21263,19 +21237,6 @@
           "walk_minutes": 5,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22526440/"
-        },
-        {
-          "property_id": "fp_83fe822658677263",
-          "name": "シティハウス南麻布一丁目",
-          "address": "東京都港区南麻布１",
-          "price_man": 9480,
-          "area_sqm": 39.2,
-          "layout": "1LDK",
-          "built_year": "2015年8月",
-          "station": "東京メトロ南北線「麻布十番」徒歩6分",
-          "walk_minutes": 6,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_21910606/"
         },
         {
           "property_id": "fp_4bf43497f1aeb969",
@@ -24918,6 +24879,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22505404/"
         },
         {
+          "property_id": "fp_1f8a3bfc500a8e2b",
+          "name": "マンション白金苑",
+          "address": "東京都港区白金台５",
+          "price_man": 11999,
+          "area_sqm": 71.11,
+          "layout": "3LDK",
+          "built_year": "1970年2月",
+          "station": "都営三田線「白金台」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22366228/"
+        },
+        {
           "property_id": "fp_246682fd6c8eceba",
           "name": "ミリオングランデ元赤坂ヒルズ",
           "address": "東京都港区元赤坂１",
@@ -26491,17 +26465,17 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_78974271/"
         },
         {
-          "property_id": "fp_29d7c27076debf96",
+          "property_id": "fp_b26326e636acf247",
           "name": "三田ガーデンヒルズ 麻布十番 歩5分",
           "address": "東京都港区三田１",
-          "price_man": 33000,
-          "area_sqm": 66.63,
-          "layout": "2LDK",
+          "price_man": 48800,
+          "area_sqm": 81.73,
+          "layout": "3LDK",
           "built_year": "2025年3月",
           "station": "東京メトロ南北線「麻布十番」徒歩5分",
           "walk_minutes": 5,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22041391/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_minato/nc_22041386/"
         },
         {
           "property_id": "fp_7458d9901a964704",
@@ -30138,7 +30112,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 888,
-      "fetched_at": "2026-12-29T13:05:42",
+      "fetched_at": "2026-12-30T11:15:41",
       "listings": [
         {
           "property_id": "fp_a4722ec908a8ccca",
@@ -33677,6 +33651,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_21380128/"
         },
         {
+          "property_id": "fp_6b956f0213df1185",
+          "name": "シティタワー新宿",
+          "address": "東京都新宿区西新宿５",
+          "price_man": 9980,
+          "area_sqm": 41.54,
+          "layout": "1LDK",
+          "built_year": "2023年2月",
+          "station": "東京メトロ丸ノ内線「西新宿」徒歩8分",
+          "walk_minutes": 8,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22520050/"
+        },
+        {
           "property_id": "fp_051d6f7ff7f10098",
           "name": "シティタワー新宿新都心",
           "address": "東京都新宿区西新宿４-２－１５",
@@ -36108,19 +36095,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22177110/"
         },
         {
-          "property_id": "fp_b5bf66c6c68a04b4",
-          "name": "フィールＥ北新宿",
-          "address": "東京都新宿区北新宿１",
-          "price_man": 10980,
-          "area_sqm": 58.32,
-          "layout": "2LDK",
-          "built_year": "2004年2月",
-          "station": "ＪＲ中央線「大久保」徒歩4分",
-          "walk_minutes": 4,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_21742999/"
-        },
-        {
           "property_id": "fp_b7b6ae9e649ca27c",
           "name": "フィールＥ北新宿",
           "address": "東京都新宿区北新宿１",
@@ -36966,6 +36940,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22487623/"
         },
         {
+          "property_id": "fp_1bf2bd78109a51e8",
+          "name": "マンション和光",
+          "address": "東京都新宿区百人町２",
+          "price_man": 3199,
+          "area_sqm": 42.8,
+          "layout": "1LDK",
+          "built_year": "1971年10月",
+          "station": "ＪＲ山手線「新大久保」徒歩5分",
+          "walk_minutes": 5,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22530675/"
+        },
+        {
           "property_id": "fp_a30c2613895a80dc",
           "name": "マンション和光",
           "address": "東京都新宿区百人町２",
@@ -37749,14 +37736,14 @@
           "property_id": "fp_c0f5d4f1146e78e5",
           "name": "ライオンズ四谷タワーゲート",
           "address": "東京都新宿区四谷４",
-          "price_man": 9450,
+          "price_man": 9500,
           "area_sqm": 45.86,
           "layout": "1LDK",
           "built_year": "2007年5月",
-          "station": "東京メトロ丸ノ内線「四谷三丁目」徒歩4分",
-          "walk_minutes": 4,
+          "station": "東京メトロ丸ノ内線「四谷三丁目」徒歩5分",
+          "walk_minutes": 5,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22303249/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22384382/"
         },
         {
           "property_id": "fp_c9e55e1feed9601d",
@@ -38442,10 +38429,10 @@
           "area_sqm": 31.87,
           "layout": "1DK",
           "built_year": "1979年8月",
-          "station": "ＪＲ中央線「千駄ケ谷」徒歩5分",
-          "walk_minutes": 5,
+          "station": "都営大江戸線「国立競技場」徒歩3分",
+          "walk_minutes": 3,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22324867/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22177430/"
         },
         {
           "property_id": "fp_8143b52a4ed96ef9",
@@ -39940,7 +39927,7 @@
           "station": "都営大江戸線「若松河田」徒歩3分",
           "walk_minutes": 3,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_22268947/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_21895032/"
         },
         {
           "property_id": "fp_09debee56bc6c4bc",
@@ -40331,19 +40318,6 @@
           "walk_minutes": 1,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_21535353/"
-        },
-        {
-          "property_id": "fp_4f72c3847ccfe076",
-          "name": "東新宿レジデンシャルタワー",
-          "address": "東京都新宿区歌舞伎町２",
-          "price_man": 9980,
-          "area_sqm": 61.36,
-          "layout": "2LDK",
-          "built_year": "2001年2月",
-          "station": "都営大江戸線「東新宿」徒歩1分",
-          "walk_minutes": 1,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinjuku/nc_21767922/"
         },
         {
           "property_id": "fp_d9efeae82dd98fe8",
@@ -41691,8 +41665,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13105&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 783,
-      "fetched_at": "2026-12-29T13:08:17",
+      "listing_count": 782,
+      "fetched_at": "2026-12-30T11:18:14",
       "listings": [
         {
           "property_id": "fp_f24251597927ceb7",
@@ -41880,7 +41854,7 @@
           "property_id": "fp_429e8f09f03e1f63",
           "name": "【クレール駒込】 昭和小歩5分×東南角住戸・専有77",
           "address": "東京都文京区本駒込５",
-          "price_man": 12650,
+          "price_man": 11980,
           "area_sqm": 77.64,
           "layout": "2LDK",
           "built_year": "1983年10月",
@@ -42057,19 +42031,6 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_22528226/"
-        },
-        {
-          "property_id": "fp_fabb53704ebb55c1",
-          "name": "アクシア白山",
-          "address": "東京都文京区白山１",
-          "price_man": 5990,
-          "area_sqm": 37.7,
-          "layout": "1K",
-          "built_year": "2009年2月",
-          "station": "都営三田線「白山」徒歩3分",
-          "walk_minutes": 3,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_20719357/"
         },
         {
           "property_id": "fp_313201c22d4d2713",
@@ -47363,19 +47324,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_22439318/"
         },
         {
-          "property_id": "fp_121dc88b843e1ee8",
-          "name": "ブランズ文京護国寺",
-          "address": "東京都文京区大塚６",
-          "price_man": 12480,
-          "area_sqm": 70.53,
-          "layout": "3LDK",
-          "built_year": "2015年12月",
-          "station": "東京メトロ有楽町線「東池袋」徒歩8分",
-          "walk_minutes": 8,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_21817970/"
-        },
-        {
           "property_id": "fp_7b1ce2ea0e48f1cf",
           "name": "ブランズ本郷",
           "address": "東京都文京区本郷１",
@@ -48232,6 +48180,19 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_22474794/"
+        },
+        {
+          "property_id": "fp_c75bafb89c832699",
+          "name": "メゾンルグラン本郷",
+          "address": "東京都文京区本郷３",
+          "price_man": 8798,
+          "area_sqm": 68.75,
+          "layout": "2LDK",
+          "built_year": "1980年7月",
+          "station": "東京メトロ丸ノ内線「本郷三丁目」徒歩6分",
+          "walk_minutes": 6,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_22530835/"
         },
         {
           "property_id": "fp_f30905200f99ecb3",
@@ -50428,7 +50389,7 @@
           "station": "東京メトロ有楽町線「江戸川橋」徒歩1分",
           "walk_minutes": 1,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_20581388/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_bunkyo/nc_20636517/"
         },
         {
           "property_id": "fp_6534c28a36b3325b",
@@ -51851,7 +51812,7 @@
           "property_id": "fp_72f2eb6737a54186",
           "name": "ＴＨＥ文京弥生ＴＥＲＲＡＣＥ",
           "address": "東京都文京区弥生２",
-          "price_man": 11300,
+          "price_man": 10800,
           "area_sqm": 81.92,
           "layout": "2LDK+S（納戸）",
           "built_year": "2019年8月",
@@ -51880,8 +51841,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13106&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 696,
-      "fetched_at": "2026-12-29T13:10:32",
+      "listing_count": 697,
+      "fetched_at": "2026-12-30T11:20:26",
       "listings": [
         {
           "property_id": "fp_18630e318b6f4493",
@@ -53113,10 +53074,10 @@
           "area_sqm": 45.1,
           "layout": "1LDK",
           "built_year": "1990年2月",
-          "station": "東京メトロ銀座線「浅草」バス7分停歩1分",
-          "walk_minutes": 1,
+          "station": "東京メトロ日比谷線「南千住」徒歩14分",
+          "walk_minutes": 14,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_taito/nc_22177578/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_taito/nc_22255164/"
         },
         {
           "property_id": "fp_2233e32b3430cbf6",
@@ -54174,7 +54135,7 @@
         {
           "property_id": "fp_7373b564c1d3d2a5",
           "name": "コスモ浅草桜橋リバーステージ",
-          "address": "東京都台東区橋場１",
+          "address": "東京都台東区橋場１-36-13",
           "price_man": 5150,
           "area_sqm": 64.73,
           "layout": "3LDK",
@@ -54182,7 +54143,7 @@
           "station": "東京メトロ日比谷線「南千住」徒歩18分",
           "walk_minutes": 18,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_taito/nc_21000694/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_taito/nc_22299980/"
         },
         {
           "property_id": "fp_34d4a90bc97d7227",
@@ -55579,7 +55540,7 @@
           "property_id": "fp_12d91cb37f60406f",
           "name": "トーカン浅草駒形キャステール",
           "address": "東京都台東区駒形１-6-13",
-          "price_man": 5190,
+          "price_man": 4890,
           "area_sqm": 48.46,
           "layout": "1LDK",
           "built_year": "1985年9月",
@@ -60581,6 +60542,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_taito/nc_22496765/"
         },
         {
+          "property_id": "fp_e724b031c9eec4d0",
+          "name": "鶯谷上原ハイツ",
+          "address": "東京都台東区根岸３",
+          "price_man": 3699,
+          "area_sqm": 48.47,
+          "layout": "2LDK",
+          "built_year": "1975年3月",
+          "station": "東京メトロ日比谷線「入谷」徒歩4分",
+          "walk_minutes": 4,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_taito/nc_22531501/"
+        },
+        {
           "property_id": "fp_181e85fd9aa7c791",
           "name": "鶯谷永谷マンション",
           "address": "東京都台東区根岸２",
@@ -60939,7 +60913,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 548,
-      "fetched_at": "2026-12-29T13:12:28",
+      "fetched_at": "2026-12-30T11:22:18",
       "listings": [
         {
           "property_id": "fp_eb0b489661946036",
@@ -61706,7 +61680,7 @@
           "station": "ＪＲ総武線「錦糸町」徒歩7分",
           "walk_minutes": 7,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22486900/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22532322/"
         },
         {
           "property_id": "fp_c0c1431d9fca1c7b",
@@ -62231,7 +62205,7 @@
         {
           "property_id": "fp_32a087d932dc9b15",
           "name": "グレースジュン",
-          "address": "東京都墨田区向島１-33-10",
+          "address": "東京都墨田区向島１-13-10",
           "price_man": 4398,
           "area_sqm": 37.33,
           "layout": "1LDK",
@@ -62239,7 +62213,7 @@
           "station": "東武伊勢崎線「とうきょうスカイツリー」徒歩5分",
           "walk_minutes": 5,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22486883/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22532298/"
         },
         {
           "property_id": "fp_b4d5697d2e660524",
@@ -62993,7 +62967,7 @@
           "station": "都営浅草線「蔵前」徒歩6分",
           "walk_minutes": 6,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22486806/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22532266/"
         },
         {
           "property_id": "fp_af49825cff235997",
@@ -63630,7 +63604,7 @@
           "station": "ＪＲ総武線「両国」徒歩3分",
           "walk_minutes": 3,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22486891/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_22532303/"
         },
         {
           "property_id": "fp_303cfdcc1b5d29f3",
@@ -67088,7 +67062,7 @@
           "station": "都営浅草線「本所吾妻橋」徒歩8分",
           "walk_minutes": 8,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_21237608/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_21282013/"
         },
         {
           "property_id": "fp_7adf2ae5bf47c72a",
@@ -68028,16 +68002,16 @@
         },
         {
           "property_id": "fp_74965170183c699a",
-          "name": "Ｌａｖｉｌｉｏ 錦糸町 Ｂｅｌｌｇｒａｄｅ",
-          "address": "東京都墨田区太平１-3-8",
+          "name": "Ｌａｖｉｌｉｏ 錦糸町 Bellgrade",
+          "address": "東京都墨田区太平１",
           "price_man": 6480,
           "area_sqm": 45.74,
-          "layout": "1LDK",
+          "layout": "1LDK+S（納戸）",
           "built_year": "2009年2月",
           "station": "ＪＲ総武線「錦糸町」徒歩8分",
           "walk_minutes": 8,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_21604259/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_sumida/nc_21740884/"
         },
         {
           "property_id": "fp_91e1f0b49fd9380e",
@@ -68072,14 +68046,14 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13108&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 891,
-      "fetched_at": "2026-12-29T13:15:13",
+      "listing_count": 893,
+      "fetched_at": "2026-12-30T11:24:59",
       "listings": [
         {
           "property_id": "fp_b836dbfa98554dbd",
           "name": "11階東向き！ 猿江恩賜公園レジデンス 【手数料10",
           "address": "東京都江東区大島２-2-20",
-          "price_man": 10780,
+          "price_man": 9990,
           "area_sqm": 69.26,
           "layout": "3LDK",
           "built_year": "2023年1月",
@@ -69571,6 +69545,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22254608/"
         },
         {
+          "property_id": "fp_26e63209fa31ac1d",
+          "name": "オリゾンマーレ",
+          "address": "東京都江東区有明１",
+          "price_man": 8990,
+          "area_sqm": 62.4,
+          "layout": "1LDK+S（納戸）",
+          "built_year": "2004年10月",
+          "station": "新交通ゆりかもめ「有明テニスの森」徒歩6分",
+          "walk_minutes": 6,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_20982111/"
+        },
+        {
           "property_id": "fp_31684845483e0cff",
           "name": "オリゾンマーレ",
           "address": "東京都江東区有明１",
@@ -69678,14 +69665,14 @@
           "property_id": "fp_1ad6f4c05ec70ed6",
           "name": "ガレリアグランデ",
           "address": "東京都江東区有明１",
-          "price_man": 7980,
+          "price_man": 9998,
           "area_sqm": 68.12,
           "layout": "1LDK+S（納戸）",
-          "built_year": "2006年3月",
+          "built_year": "2006年2月",
           "station": "新交通ゆりかもめ「有明テニスの森」徒歩9分",
           "walk_minutes": 9,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22528227/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22441021/"
         },
         {
           "property_id": "fp_6a17376bc2745fc6",
@@ -71287,6 +71274,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22476445/"
         },
         {
+          "property_id": "fp_5268dd2e3568b3e2",
+          "name": "コープ野村大島２号棟",
+          "address": "東京都江東区北砂５-19-6",
+          "price_man": 4780,
+          "area_sqm": 53.15,
+          "layout": "1LDK",
+          "built_year": "1985年8月",
+          "station": "都営新宿線「大島」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22531527/"
+        },
+        {
           "property_id": "fp_86887056c9127787",
           "name": "コーポ小名木川",
           "address": "東京都江東区北砂１",
@@ -72117,6 +72117,19 @@
           "walk_minutes": 9,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_20947574/"
+        },
+        {
+          "property_id": "fp_a9ccc5c64f9a8a26",
+          "name": "シティタワー有明",
+          "address": "東京都江東区有明１",
+          "price_man": 7680,
+          "area_sqm": 60.75,
+          "layout": "2LDK",
+          "built_year": "2009年12月",
+          "station": "新交通ゆりかもめ「有明テニスの森」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22491597/"
         },
         {
           "property_id": "fp_b1e969ff26d7ac16",
@@ -73183,19 +73196,6 @@
           "walk_minutes": 4,
           "floor": "12階",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22467938/"
-        },
-        {
-          "property_id": "fp_d0347bb23c114491",
-          "name": "ティスタ西大島デルコート",
-          "address": "東京都江東区北砂３",
-          "price_man": 7980,
-          "area_sqm": 71.23,
-          "layout": "3LDK",
-          "built_year": "2005年8月",
-          "station": "都営新宿線「西大島」徒歩9分",
-          "walk_minutes": 9,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22143512/"
         },
         {
           "property_id": "fp_fb80a56642b9c058",
@@ -74472,6 +74472,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_21887451/"
         },
         {
+          "property_id": "fp_ed988ec64c599070",
+          "name": "ブランズタワー豊洲",
+          "address": "東京都江東区豊洲５",
+          "price_man": 16200,
+          "area_sqm": 68.53,
+          "layout": "3LDK",
+          "built_year": "2021年10月",
+          "station": "東京メトロ有楽町線「豊洲」徒歩4分",
+          "walk_minutes": 4,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22309288/"
+        },
+        {
           "property_id": "fp_f813960ca2dce5b8",
           "name": "ブランズタワー豊洲",
           "address": "東京都江東区豊洲５",
@@ -75356,19 +75369,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22468400/"
         },
         {
-          "property_id": "fp_fda360ce8611d439",
-          "name": "プレミスト有明ガーデンズ",
-          "address": "東京都江東区有明１",
-          "price_man": 7980,
-          "area_sqm": 55.9,
-          "layout": "2LDK",
-          "built_year": "2020年1月",
-          "station": "新交通ゆりかもめ「有明テニスの森」徒歩2分",
-          "walk_minutes": 2,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_21686087/"
-        },
-        {
           "property_id": "fp_2d0942ad7c4aa83e",
           "name": "プレール潮見ピアクラブ",
           "address": "東京都江東区潮見２-1-8",
@@ -75398,7 +75398,7 @@
           "property_id": "fp_e91d610bc1fbe4aa",
           "name": "プロスペアー木場",
           "address": "東京都江東区東陽５",
-          "price_man": 5690,
+          "price_man": 5590,
           "area_sqm": 53.21,
           "layout": "2LDK",
           "built_year": "1986年12月",
@@ -75640,19 +75640,6 @@
           "walk_minutes": 7,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22343123/"
-        },
-        {
-          "property_id": "fp_4d9dd0425055adca",
-          "name": "マークス亀戸",
-          "address": "東京都江東区亀戸５",
-          "price_man": 7980,
-          "area_sqm": 60.4,
-          "layout": "2LDK",
-          "built_year": "1997年8月",
-          "station": "ＪＲ総武線「亀戸」徒歩3分",
-          "walk_minutes": 3,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_21819558/"
         },
         {
           "property_id": "fp_eafdff5aae961cd7",
@@ -76862,6 +76849,19 @@
           "walk_minutes": 7,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_21584024/"
+        },
+        {
+          "property_id": "fp_922b91d4e73c05a2",
+          "name": "ルネ・ベイグランデ",
+          "address": "東京都江東区越中島３",
+          "price_man": 7980,
+          "area_sqm": 71.75,
+          "layout": "3LDK",
+          "built_year": "1997年3月",
+          "station": "ＪＲ京葉線「越中島」徒歩7分",
+          "walk_minutes": 7,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_21973604/"
         },
         {
           "property_id": "fp_0166f32e734f2c48",
@@ -78255,6 +78255,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22023525/"
         },
         {
+          "property_id": "fp_f486019f349e5af6",
+          "name": "日神パレステージ亀戸第５",
+          "address": "東京都江東区大島２",
+          "price_man": 7980,
+          "area_sqm": 63.94,
+          "layout": "3LDK",
+          "built_year": "1997年9月",
+          "station": "都営新宿線「西大島」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_22521650/"
+        },
+        {
           "property_id": "fp_6046bad14d1c0b2d",
           "name": "日神パレステージ森下",
           "address": "東京都江東区新大橋２-8-6",
@@ -79025,7 +79038,7 @@
           "property_id": "fp_75ceb49060f40817",
           "name": "秀和東陽町レジデンス",
           "address": "東京都江東区東陽５",
-          "price_man": 5480,
+          "price_man": 5200,
           "area_sqm": 53.32,
           "layout": "2LDK",
           "built_year": "1972年11月",
@@ -79529,19 +79542,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_79008746/"
         },
         {
-          "property_id": "fp_891c9018b5e1377e",
-          "name": "Ｂｒｉｌｌｉａ有明ＣｉｔｙＴｏｗｅｒ",
-          "address": "東京都江東区有明１",
-          "price_man": 7980,
-          "area_sqm": 55.94,
-          "layout": "2LDK",
-          "built_year": "2014年12月",
-          "station": "新交通ゆりかもめ「有明テニスの森」徒歩11分",
-          "walk_minutes": 11,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_koto/nc_21287213/"
-        },
-        {
           "property_id": "fp_3ca1745481fa382e",
           "name": "ＢｒｉｌｌｉａＭａｒｅ有明ＴＯＷＥＲ＆ＧＡＲＤＥＮ",
           "address": "東京都江東区有明１",
@@ -79665,8 +79665,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13109&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 866,
-      "fetched_at": "2026-12-29T13:18:00",
+      "listing_count": 862,
+      "fetched_at": "2026-12-30T11:27:37",
       "listings": [
         {
           "property_id": "fp_51725cf471dc51ae",
@@ -79968,19 +79968,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22314823/"
         },
         {
-          "property_id": "fp_5932f3beaa91c11c",
-          "name": "☆手数料 割引サービス☆ アクス御殿山",
-          "address": "東京都品川区北品川５-5－27",
-          "price_man": 12490,
-          "area_sqm": 66.6,
-          "layout": "3LDK",
-          "built_year": "1996年11月",
-          "station": "ＪＲ山手線「大崎」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_21020470/"
-        },
-        {
           "property_id": "fp_93f1b9fe3e799969",
           "name": "【37階、ついに空室へ。】パークシティ武蔵小山ザタワ",
           "address": "東京都品川区小山３",
@@ -80135,19 +80122,6 @@
           "walk_minutes": 5,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22392482/"
-        },
-        {
-          "property_id": "fp_7b9d3cd6df501d93",
-          "name": "アクス御殿山",
-          "address": "東京都品川区北品川５-５-２７",
-          "price_man": 12490,
-          "area_sqm": 66.6,
-          "layout": "3LDK",
-          "built_year": "1996年11月",
-          "station": "ＪＲ山手線「大崎」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_21024683/"
         },
         {
           "property_id": "fp_ac4d896a0115779f",
@@ -83787,7 +83761,7 @@
           "station": "東急池上線「戸越銀座」徒歩2分",
           "walk_minutes": 2,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22528851/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22395841/"
         },
         {
           "property_id": "fp_e0432ce9e73502f6",
@@ -84486,10 +84460,10 @@
           "area_sqm": 43.5,
           "layout": "1LDK",
           "built_year": "1970年7月",
-          "station": "京急本線「北品川」徒歩5分",
+          "station": "京急本線「品川」徒歩5分",
           "walk_minutes": 5,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22329069/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_21693896/"
         },
         {
           "property_id": "fp_87cdc13c329da3ba",
@@ -87326,19 +87300,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22517514/"
         },
         {
-          "property_id": "fp_6142a0851fee67d5",
-          "name": "ライオンズマンション東品川",
-          "address": "東京都品川区東品川３",
-          "price_man": 6490,
-          "area_sqm": 59.57,
-          "layout": "2LDK",
-          "built_year": "1980年6月",
-          "station": "京急本線「新馬場」徒歩4分",
-          "walk_minutes": 4,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22366787/"
-        },
-        {
           "property_id": "fp_68a45ac3f357e6b4",
           "name": "ライオンズマンション東品川",
           "address": "東京都品川区東品川３",
@@ -87492,7 +87453,7 @@
           "station": "りんかい線「天王洲アイル」徒歩8分",
           "walk_minutes": 8,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_21677568/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22407525/"
         },
         {
           "property_id": "fp_52666cd775f6cf9f",
@@ -89162,7 +89123,7 @@
           "property_id": "fp_97bdb7be8abec2bb",
           "name": "大井町ハイツ",
           "address": "東京都品川区東大井３",
-          "price_man": 4490,
+          "price_man": 3980,
           "area_sqm": 43.37,
           "layout": "2DK",
           "built_year": "1979年9月",
@@ -89690,19 +89651,6 @@
           "walk_minutes": 4,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22528020/"
-        },
-        {
-          "property_id": "fp_b93f9abdbef13c8f",
-          "name": "御殿山ハイツ",
-          "address": "東京都品川区北品川５",
-          "price_man": 11500,
-          "area_sqm": 58.42,
-          "layout": "3LDK",
-          "built_year": "1979年8月",
-          "station": "ＪＲ山手線「大崎」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22408861/"
         },
         {
           "property_id": "fp_f4799bb0ec816eb2",
@@ -90592,14 +90540,14 @@
           "property_id": "fp_9ab07bd6bf8bce52",
           "name": "藤和シティホームズ大井町駅前",
           "address": "東京都品川区東大井５",
-          "price_man": 18900,
+          "price_man": 18480,
           "area_sqm": 87.54,
           "layout": "4LDK",
           "built_year": "1997年5月",
           "station": "ＪＲ京浜東北線「大井町」徒歩3分",
           "walk_minutes": 3,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22369701/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shinagawa/nc_22395842/"
         },
         {
           "property_id": "fp_5f34fc394b2d9ed8",
@@ -90933,8 +90881,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13110&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 726,
-      "fetched_at": "2026-12-29T13:20:31",
+      "listing_count": 727,
+      "fetched_at": "2026-12-30T11:30:02",
       "listings": [
         {
           "property_id": "fp_065615b1855e43fa",
@@ -92939,6 +92887,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_21064153/"
         },
         {
+          "property_id": "fp_40f9b8491a1f01ed",
+          "name": "サンライズ目黒",
+          "address": "東京都目黒区下目黒３-4-6",
+          "price_man": 4500,
+          "area_sqm": 39.94,
+          "layout": "ワンルーム",
+          "built_year": "1981年7月",
+          "station": "ＪＲ山手線「目黒」徒歩11分",
+          "walk_minutes": 11,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22531449/"
+        },
+        {
           "property_id": "fp_f88de296cf14c6ab",
           "name": "サンヴェール目黒碑文谷",
           "address": "東京都目黒区碑文谷２",
@@ -94605,15 +94566,15 @@
         {
           "property_id": "fp_a68f1a7e813fe119",
           "name": "ディアナコート大岡山",
-          "address": "東京都目黒区大岡山１",
+          "address": "東京都目黒区大岡山１-31-18",
           "price_man": 12800,
           "area_sqm": 97.66,
           "layout": "3LDK",
           "built_year": "1999年11月",
-          "station": "東急目黒線「大岡山」徒歩8分",
+          "station": "東急大井町線「大岡山」徒歩8分",
           "walk_minutes": 8,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22410423/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22054993/"
         },
         {
           "property_id": "fp_689b155c666ebf1f",
@@ -95186,6 +95147,19 @@
           "walk_minutes": 6,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22362957/"
+        },
+        {
+          "property_id": "fp_56ff9c2eeaa02cc3",
+          "name": "ハイホーム目黒",
+          "address": "東京都目黒区下目黒２",
+          "price_man": 8580,
+          "area_sqm": 53.9,
+          "layout": "2LDK",
+          "built_year": "1979年11月",
+          "station": "ＪＲ山手線「目黒」徒歩7分",
+          "walk_minutes": 7,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22464921/"
         },
         {
           "property_id": "fp_c9c9b8192ce2465f",
@@ -99907,6 +99881,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22008035/"
         },
         {
+          "property_id": "fp_00f21dec4833eee7",
+          "name": "藤和シティホームズ中目黒イディオ",
+          "address": "東京都目黒区上目黒３",
+          "price_man": 8480,
+          "area_sqm": 59.5,
+          "layout": "1DK+S（納戸）",
+          "built_year": "2001年2月",
+          "station": "東急東横線「中目黒」徒歩3分",
+          "walk_minutes": 3,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22461153/"
+        },
+        {
           "property_id": "fp_0d007c45426667f8",
           "name": "藤和シティホームズ中目黒イディオ",
           "address": "東京都目黒区上目黒３",
@@ -99931,19 +99918,6 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22260287/"
-        },
-        {
-          "property_id": "fp_a36e9a40e1e39c9c",
-          "name": "藤和シティホームズ中目黒イディオ",
-          "address": "東京都目黒区中目黒３",
-          "price_man": 8480,
-          "area_sqm": 59.5,
-          "layout": "1DK+S（納戸）",
-          "built_year": "2001年2月",
-          "station": "東急東横線「中目黒」徒歩3分",
-          "walk_minutes": 3,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22461153/"
         },
         {
           "property_id": "fp_b88c54c590d80eea",
@@ -100152,19 +100126,6 @@
           "walk_minutes": 5,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22069726/"
-        },
-        {
-          "property_id": "fp_43e525234183f19c",
-          "name": "陽輪台自由が丘",
-          "address": "東京都目黒区自由が丘２",
-          "price_man": 6280,
-          "area_sqm": 43.61,
-          "layout": "2DK",
-          "built_year": "1969年7月",
-          "station": "東急東横線「自由が丘」徒歩6分",
-          "walk_minutes": 6,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_meguro/nc_22035851/"
         },
         {
           "property_id": "fp_17c8ed92b07a3462",
@@ -100381,8 +100342,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13111&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 821,
-      "fetched_at": "2026-12-29T13:23:18",
+      "listing_count": 820,
+      "fetched_at": "2026-12-30T11:32:43",
       "listings": [
         {
           "property_id": "fp_812e64df1ca2718a",
@@ -101490,19 +101451,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_21929725/"
         },
         {
-          "property_id": "fp_4dd59b4b8c3bab86",
-          "name": "エル・アルカサル山王",
-          "address": "東京都大田区山王１",
-          "price_man": 4680,
-          "area_sqm": 52.7,
-          "layout": "2LDK+S（納戸）",
-          "built_year": "1977年12月",
-          "station": "ＪＲ京浜東北線「大森」徒歩3分",
-          "walk_minutes": 3,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_21733292/"
-        },
-        {
           "property_id": "fp_610cfc7fd1dfcd37",
           "name": "エル・アルカサル山王",
           "address": "東京都大田区山王１",
@@ -102411,6 +102359,19 @@
           "walk_minutes": 7,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_21810945/"
+        },
+        {
+          "property_id": "fp_1f2cdf3f5d671a3f",
+          "name": "クレッセント中馬込2",
+          "address": "東京都大田区中馬込３",
+          "price_man": 6580,
+          "area_sqm": 77.34,
+          "layout": "3LDK",
+          "built_year": "1997年1月",
+          "station": "都営浅草線「西馬込」徒歩13分",
+          "walk_minutes": 13,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_22528495/"
         },
         {
           "property_id": "fp_2a2660932687d741",
@@ -108052,7 +108013,7 @@
           "station": "都営浅草線「西馬込」徒歩14分",
           "walk_minutes": 14,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_21747274/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_22119886/"
         },
         {
           "property_id": "fp_cea137e08be7b70d",
@@ -108508,19 +108469,6 @@
           "walk_minutes": 2,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_21702756/"
-        },
-        {
-          "property_id": "fp_9bf1b0b9f176df44",
-          "name": "北千束アイレ",
-          "address": "東京都大田区北千束２-17-5",
-          "price_man": 4899,
-          "area_sqm": 52.45,
-          "layout": "1LDK",
-          "built_year": "1969年11月",
-          "station": "東急大井町線「北千束」徒歩2分",
-          "walk_minutes": 2,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_ota/nc_21766259/"
         },
         {
           "property_id": "fp_e556d12123f26797",
@@ -111064,8 +111012,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13112&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 973,
-      "fetched_at": "2026-12-29T13:26:10",
+      "listing_count": 975,
+      "fetched_at": "2026-12-30T11:35:26",
       "listings": [
         {
           "property_id": "fp_e550fbc02fa3275b",
@@ -111664,6 +111612,19 @@
           "walk_minutes": 10,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21578716/"
+        },
+        {
+          "property_id": "fp_af8911a9f0968225",
+          "name": "アクロス上馬",
+          "address": "東京都世田谷区上馬４",
+          "price_man": 7180,
+          "area_sqm": 62.52,
+          "layout": "3LDK",
+          "built_year": "1996年1月",
+          "station": "東急田園都市線「駒沢大学」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22260315/"
         },
         {
           "property_id": "fp_a595ed40b28333f8",
@@ -115267,6 +115228,32 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22504770/"
         },
         {
+          "property_id": "fp_d4c4d36cc088a785",
+          "name": "ダイナシティ三宿",
+          "address": "東京都世田谷区太子堂１",
+          "price_man": 7190,
+          "area_sqm": 34.06,
+          "layout": "1LDK",
+          "built_year": "2006年8月",
+          "station": "東急田園都市線「池尻大橋」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22286732/"
+        },
+        {
+          "property_id": "fp_ee2791ec50f70c8a",
+          "name": "ダイナシティ三宿",
+          "address": "東京都世田谷区太子堂１",
+          "price_man": 6980,
+          "area_sqm": 37.71,
+          "layout": "1LDK",
+          "built_year": "2006年8月",
+          "station": "東急田園都市線「池尻大橋」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22377068/"
+        },
+        {
           "property_id": "fp_23c0ce24429050b9",
           "name": "ダイヤアクティ三軒茶屋",
           "address": "東京都世田谷区三軒茶屋２-４１－２",
@@ -115313,10 +115300,10 @@
           "area_sqm": 53.7,
           "layout": "2LDK",
           "built_year": "1983年2月",
-          "station": "東急世田谷線「西太子堂」徒歩10分",
+          "station": "東急田園都市線「三軒茶屋」徒歩10分",
           "walk_minutes": 10,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21789946/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21853125/"
         },
         {
           "property_id": "fp_97592e16d3772770",
@@ -117347,19 +117334,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22085305/"
         },
         {
-          "property_id": "fp_2efe521c1da8de90",
-          "name": "ブランズシティ世田谷中町 ファミリアコート",
-          "address": "東京都世田谷区中町５",
-          "price_man": 9580,
-          "area_sqm": 70.58,
-          "layout": "3LDK",
-          "built_year": "2017年1月",
-          "station": "東急田園都市線「桜新町」徒歩16分",
-          "walk_minutes": 16,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22365282/"
-        },
-        {
           "property_id": "fp_3bdb900c383ac291",
           "name": "ブランズ二子玉川テラス",
           "address": "東京都世田谷区玉川２",
@@ -118364,14 +118338,14 @@
           "property_id": "fp_c6c41d3d96793648",
           "name": "ライオンズガーデン世田谷",
           "address": "東京都世田谷区世田谷１",
-          "price_man": 5480,
+          "price_man": 5980,
           "area_sqm": 48.71,
           "layout": "1LDK",
           "built_year": "1988年2月",
           "station": "東急世田谷線「世田谷」徒歩5分",
           "walk_minutes": 5,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21225238/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21266744/"
         },
         {
           "property_id": "fp_eaaa80b3f85232c0",
@@ -118449,7 +118423,7 @@
           "station": "京王線「千歳烏山」徒歩2分",
           "walk_minutes": 2,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21758655/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21965266/"
         },
         {
           "property_id": "fp_a6350785bae698ec",
@@ -119074,19 +119048,6 @@
           "walk_minutes": 12,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_21920938/"
-        },
-        {
-          "property_id": "fp_169d2556dbb4358e",
-          "name": "ラポール砧公園",
-          "address": "東京都世田谷区砧１",
-          "price_man": 7680,
-          "area_sqm": 89.76,
-          "layout": "3LDK",
-          "built_year": "1999年3月",
-          "station": "小田急線「祖師ヶ谷大蔵」徒歩17分",
-          "walk_minutes": 17,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22033178/"
         },
         {
           "property_id": "fp_ffa50047612da677",
@@ -123652,6 +123613,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22346769/"
         },
         {
+          "property_id": "fp_fee83aaf818fcafc",
+          "name": "Ｄ’グラフォート世田谷芦花公園",
+          "address": "東京都世田谷区粕谷２",
+          "price_man": 7980,
+          "area_sqm": 73.49,
+          "layout": "3LDK",
+          "built_year": "2004年2月",
+          "station": "京王線「八幡山」徒歩12分",
+          "walk_minutes": 12,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_setagaya/nc_22531936/"
+        },
+        {
           "property_id": "fp_063ddc7a2908dd4e",
           "name": "ＤＣオーベル弦巻",
           "address": "東京都世田谷区弦巻１-５１ー６",
@@ -123723,8 +123697,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13113&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 904,
-      "fetched_at": "2026-12-29T13:28:57",
+      "listing_count": 906,
+      "fetched_at": "2026-12-30T11:38:08",
       "listings": [
         {
           "property_id": "fp_ae96f0984ea9dcb4",
@@ -125131,19 +125105,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_20468734/"
         },
         {
-          "property_id": "fp_71bf6514979d6b9b",
-          "name": "オープンレジデンシア上原",
-          "address": "東京都渋谷区上原２-25-2",
-          "price_man": 8990,
-          "area_sqm": 63.17,
-          "layout": "3LDK",
-          "built_year": "2020年6月",
-          "station": "東京メトロ千代田線「代々木上原」徒歩10分",
-          "walk_minutes": 10,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_21057928/"
-        },
-        {
           "property_id": "fp_794905f64a734cdd",
           "name": "オープンレジデンシア代々木",
           "address": "東京都渋谷区代々木１",
@@ -125186,7 +125147,7 @@
           "property_id": "fp_a410e6a0caf2bdc2",
           "name": "オープンレジデンシア代々木参宮橋",
           "address": "東京都渋谷区代々木４",
-          "price_man": 13980,
+          "price_man": 12980,
           "area_sqm": 74.28,
           "layout": "2LDK+S（納戸）",
           "built_year": "2023年8月",
@@ -127731,6 +127692,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_21328555/"
         },
         {
+          "property_id": "fp_db596ef3124d3cf3",
+          "name": "シャンボール恵比寿",
+          "address": "東京都渋谷区恵比寿４",
+          "price_man": 6180,
+          "area_sqm": 35.1,
+          "layout": "1K",
+          "built_year": "1983年9月",
+          "station": "ＪＲ山手線「恵比寿」徒歩3分",
+          "walk_minutes": 3,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22532490/"
+        },
+        {
           "property_id": "fp_106854f8ec6a07d1",
           "name": "ジェイパーク代々木上原",
           "address": "東京都渋谷区元代々木町",
@@ -128043,6 +128017,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22078139/"
         },
         {
+          "property_id": "fp_acdb961826206544",
+          "name": "ディアナガーデン神宮前",
+          "address": "東京都渋谷区神宮前２",
+          "price_man": 18180,
+          "area_sqm": 76.24,
+          "layout": "2LDK",
+          "built_year": "1999年7月",
+          "station": "東京メトロ副都心線「北参道」徒歩8分",
+          "walk_minutes": 8,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_21944701/"
+        },
+        {
           "property_id": "fp_34b88c81aff05c1c",
           "name": "ディアナコート恵比寿",
           "address": "東京都渋谷区恵比寿１",
@@ -128053,7 +128040,7 @@
           "station": "ＪＲ山手線「恵比寿」徒歩6分",
           "walk_minutes": 6,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22206981/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22383527/"
         },
         {
           "property_id": "fp_804cf15009da0c6d",
@@ -129757,6 +129744,19 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22521284/"
+        },
+        {
+          "property_id": "fp_21b9130946d08122",
+          "name": "ピアース恵比寿 WEST HILLS",
+          "address": "東京都渋谷区恵比寿西１",
+          "price_man": 18300,
+          "area_sqm": 52.81,
+          "layout": "2LDK",
+          "built_year": "2020年2月",
+          "station": "東急東横線「代官山」徒歩5分",
+          "walk_minutes": 5,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22528908/"
         },
         {
           "property_id": "fp_1b8a62f14082adbd",
@@ -133594,6 +133594,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_21666858/"
         },
         {
+          "property_id": "fp_ead86632dc8b2cc0",
+          "name": "広尾ガーデンフォレスト Ｇ棟",
+          "address": "東京都渋谷区広尾４",
+          "price_man": 18500,
+          "area_sqm": 64.76,
+          "layout": "1LDK",
+          "built_year": "2013年7月",
+          "station": "東京メトロ日比谷線「広尾」徒歩11分",
+          "walk_minutes": 11,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22015844/"
+        },
+        {
           "property_id": "fp_b390d9e6c3ab21c0",
           "name": "広尾センターハイツ",
           "address": "東京都渋谷区広尾５",
@@ -134829,19 +134842,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22490445/"
         },
         {
-          "property_id": "fp_70f480d40eb260dd",
-          "name": "秀和幡ヶ谷レジデンス",
-          "address": "東京都渋谷区幡ヶ谷１",
-          "price_man": 4180,
-          "area_sqm": 54.81,
-          "layout": "3DK",
-          "built_year": "1974年11月",
-          "station": "京王新線「幡ヶ谷」徒歩4分",
-          "walk_minutes": 4,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_shibuya/nc_22382454/"
-        },
-        {
           "property_id": "fp_e2679b1a3110d208",
           "name": "秀和幡ヶ谷レジデンス",
           "address": "東京都渋谷区幡ヶ谷１-30-1",
@@ -135485,8 +135485,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13114&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 505,
-      "fetched_at": "2026-12-29T13:30:45",
+      "listing_count": 503,
+      "fetched_at": "2026-12-30T11:39:51",
       "listings": [
         {
           "property_id": "fp_116e6346f18159ff",
@@ -136464,6 +136464,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_20258656/"
         },
         {
+          "property_id": "fp_5b4b926f0e33a620",
+          "name": "カサベルド富士見",
+          "address": "東京都中野区弥生町５",
+          "price_man": 2780,
+          "area_sqm": 38.31,
+          "layout": "1LDK",
+          "built_year": "1973年6月",
+          "station": "東京メトロ丸ノ内線「中野富士見町」徒歩4分",
+          "walk_minutes": 4,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22531027/"
+        },
+        {
           "property_id": "fp_2a93d0b5cf66b690",
           "name": "カサ・デ・トレス中野弥生町",
           "address": "東京都中野区弥生町３",
@@ -136787,6 +136800,19 @@
           "walk_minutes": 8,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22383442/"
+        },
+        {
+          "property_id": "fp_bf49d0096a5f2884",
+          "name": "グラントレゾール中野鷺ノ宮",
+          "address": "東京都中野区白鷺１",
+          "price_man": 4180,
+          "area_sqm": 39.93,
+          "layout": "1LDK",
+          "built_year": "2008年5月",
+          "station": "西武新宿線「鷺ノ宮」徒歩8分",
+          "walk_minutes": 8,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22528313/"
         },
         {
           "property_id": "fp_e909527fe10bb65d",
@@ -139246,19 +139272,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_21625903/"
         },
         {
-          "property_id": "fp_b3eaca5f44410ec0",
-          "name": "パークホームズ東中野",
-          "address": "東京都中野区東中野１",
-          "price_man": 12980,
-          "area_sqm": 70.2,
-          "layout": "3LDK",
-          "built_year": "2022年3月",
-          "station": "ＪＲ中央線「東中野」徒歩6分",
-          "walk_minutes": 6,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_21552116/"
-        },
-        {
           "property_id": "fp_112803109180ff8a",
           "name": "パーク・ネスタ落合",
           "address": "東京都中野区東中野３",
@@ -139855,19 +139868,6 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22147768/"
-        },
-        {
-          "property_id": "fp_0e608047bc033601",
-          "name": "マンション中野ソレイユ",
-          "address": "東京都中野区中野３",
-          "price_man": 7980,
-          "area_sqm": 67.49,
-          "layout": "3LDK",
-          "built_year": "1972年3月",
-          "station": "ＪＲ中央線「中野」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_21957873/"
         },
         {
           "property_id": "fp_647d034e8ae4be3c",
@@ -140949,32 +140949,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22470968/"
         },
         {
-          "property_id": "fp_38bcdd7d655f8304",
-          "name": "中野区中央３丁目 マンション",
-          "address": "東京都中野区中央３",
-          "price_man": 6590,
-          "area_sqm": 54.94,
-          "layout": "2LDK",
-          "built_year": "1976年11月",
-          "station": "東京メトロ丸ノ内線「新中野」徒歩7分",
-          "walk_minutes": 7,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22517314/"
-        },
-        {
-          "property_id": "fp_e3736c0d6b57e463",
-          "name": "中野区中央４丁目 マンション",
-          "address": "東京都中野区中央４",
-          "price_man": 5999,
-          "area_sqm": 52.92,
-          "layout": "2LDK",
-          "built_year": "1971年3月",
-          "station": "東京メトロ丸ノ内線「新中野」徒歩1分",
-          "walk_minutes": 1,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22517312/"
-        },
-        {
           "property_id": "fp_28a3211ef2392877",
           "name": "中野南台パーク・ホームズ",
           "address": "東京都中野区南台３",
@@ -141313,19 +141287,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22245769/"
         },
         {
-          "property_id": "fp_da4e3e5bca2361b8",
-          "name": "大洋江古田マンション",
-          "address": "東京都中野区江古田２",
-          "price_man": 2300,
-          "area_sqm": 30.83,
-          "layout": "2K",
-          "built_year": "1971年6月",
-          "station": "西武新宿線「沼袋」徒歩11分",
-          "walk_minutes": 11,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_21332981/"
-        },
-        {
           "property_id": "fp_579b426c7bb6c662",
           "name": "宝秀コーポ",
           "address": "東京都中野区東中野３",
@@ -141493,6 +141454,19 @@
           "walk_minutes": 14,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_21543726/"
+        },
+        {
+          "property_id": "fp_20436bb85cc74d4c",
+          "name": "日興マンション",
+          "address": "東京都中野区中央４",
+          "price_man": 5999,
+          "area_sqm": 52.92,
+          "layout": "2LDK",
+          "built_year": "1971年3月",
+          "station": "東京メトロ丸ノ内線「新中野」徒歩1分",
+          "walk_minutes": 1,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_22517312/"
         },
         {
           "property_id": "fp_45e3321fe66f4db2",
@@ -141801,10 +141775,10 @@
           "area_sqm": 85.34,
           "layout": "3LDK",
           "built_year": "2001年2月",
-          "station": "西武新宿線「鷺ノ宮」徒歩8分",
-          "walk_minutes": 8,
+          "station": "西武新宿線「鷺ノ宮」徒歩9分",
+          "walk_minutes": 9,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_20261865/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nakano/nc_20302635/"
         },
         {
           "property_id": "fp_db51f06a8389103f",
@@ -142060,8 +142034,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13115&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 676,
-      "fetched_at": "2026-12-29T13:33:14",
+      "listing_count": 678,
+      "fetched_at": "2026-12-30T11:42:16",
       "listings": [
         {
           "property_id": "fp_c318851eb08da001",
@@ -144053,6 +144027,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_suginami/nc_21795270/"
         },
         {
+          "property_id": "fp_364f64a633ed3864",
+          "name": "サーパス芦花公園",
+          "address": "東京都杉並区上高井戸１-21-13",
+          "price_man": 9699,
+          "area_sqm": 70.25,
+          "layout": "3LDK",
+          "built_year": "2002年10月",
+          "station": "京王線「芦花公園」徒歩3分",
+          "walk_minutes": 3,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_suginami/nc_22528994/"
+        },
+        {
           "property_id": "fp_239e113a15d73943",
           "name": "サーラ・コモド八幡山ヴェローナ",
           "address": "東京都杉並区上高井戸１",
@@ -145546,6 +145533,19 @@
           "walk_minutes": 12,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_suginami/nc_22059111/"
+        },
+        {
+          "property_id": "fp_6c03355fb2b69122",
+          "name": "パレス上井草",
+          "address": "東京都杉並区上井草１-33-10",
+          "price_man": 2498,
+          "area_sqm": 34.2,
+          "layout": "1LDK",
+          "built_year": "1984年3月",
+          "station": "西武新宿線「井荻」徒歩4分",
+          "walk_minutes": 4,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_suginami/nc_22528992/"
         },
         {
           "property_id": "fp_3dc2d99cc708e2b5",
@@ -150858,8 +150858,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13116&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 704,
-      "fetched_at": "2026-12-29T13:35:31",
+      "listing_count": 705,
+      "fetched_at": "2026-12-30T11:44:30",
       "listings": [
         {
           "property_id": "fp_7eaf7682b8ed93e8",
@@ -153044,6 +153044,19 @@
           "walk_minutes": 8,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_toshima/nc_22397940/"
+        },
+        {
+          "property_id": "fp_7e67ab96436e344a",
+          "name": "グランドメゾン池袋一番館",
+          "address": "東京都豊島区池袋２",
+          "price_man": 7080,
+          "area_sqm": 50.66,
+          "layout": "2LDK",
+          "built_year": "1985年8月",
+          "station": "ＪＲ山手線「池袋」徒歩8分",
+          "walk_minutes": 8,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_toshima/nc_22530836/"
         },
         {
           "property_id": "fp_8e53193a95a40d43",
@@ -155474,7 +155487,7 @@
           "station": "ＪＲ山手線「池袋」徒歩5分",
           "walk_minutes": 5,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_toshima/nc_22234858/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_toshima/nc_22247576/"
         },
         {
           "property_id": "fp_2a67d018e0278cc0",
@@ -160020,8 +160033,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13117&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 457,
-      "fetched_at": "2026-12-29T13:37:06",
+      "listing_count": 456,
+      "fetched_at": "2026-12-30T11:46:01",
       "listings": [
         {
           "property_id": "fp_9b4f7d59995bd508",
@@ -162003,7 +162016,7 @@
           "property_id": "fp_261ad8de0c7c5ef6",
           "name": "ザ・パークハウス オイコス 赤羽志茂 １４階部分",
           "address": "東京都北区志茂３",
-          "price_man": 8180,
+          "price_man": 7980,
           "area_sqm": 68.79,
           "layout": "3LDK",
           "built_year": "2019年1月",
@@ -162401,19 +162414,6 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22339484/"
-        },
-        {
-          "property_id": "fp_5488326fa3398dd8",
-          "name": "シンハイム第２東十条",
-          "address": "東京都北区東十条４",
-          "price_man": 4500,
-          "area_sqm": 59.94,
-          "layout": "3LDK",
-          "built_year": "1985年3月",
-          "station": "ＪＲ京浜東北線「東十条」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_21984423/"
         },
         {
           "property_id": "fp_22f2388d5670129b",
@@ -163248,6 +163248,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22238806/"
         },
         {
+          "property_id": "fp_5407620772ec7191",
+          "name": "ファミール赤羽シティアヴェニュー",
+          "address": "東京都北区赤羽２",
+          "price_man": 8799,
+          "area_sqm": 69.23,
+          "layout": "3LDK",
+          "built_year": "1999年2月",
+          "station": "ＪＲ京浜東北線「赤羽」徒歩6分",
+          "walk_minutes": 6,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_21998616/"
+        },
+        {
           "property_id": "fp_2cde1bfa4add5ff9",
           "name": "ファミール赤羽シティーアヴェニュー",
           "address": "東京都北区赤羽２-9-5",
@@ -163259,19 +163272,6 @@
           "walk_minutes": 6,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22454833/"
-        },
-        {
-          "property_id": "fp_5407620772ec7191",
-          "name": "ファミール赤羽シティーアヴェニュー",
-          "address": "東京都北区赤羽２",
-          "price_man": 8498,
-          "area_sqm": 69.23,
-          "layout": "3LDK",
-          "built_year": "1999年2月",
-          "station": "ＪＲ京浜東北線「赤羽」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_21956343/"
         },
         {
           "property_id": "fp_431da44926ff2805",
@@ -163584,6 +163584,19 @@
           "walk_minutes": 5,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22358327/"
+        },
+        {
+          "property_id": "fp_b278fc14a70fca64",
+          "name": "マイキャッスル赤羽アーバンステージ",
+          "address": "東京都北区赤羽北１",
+          "price_man": 3180,
+          "area_sqm": 43.51,
+          "layout": "1LDK",
+          "built_year": "1997年11月",
+          "station": "ＪＲ埼京線「北赤羽」徒歩7分",
+          "walk_minutes": 7,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22530824/"
         },
         {
           "property_id": "fp_0578a950ba5afee3",
@@ -164286,19 +164299,6 @@
           "walk_minutes": 5,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22338360/"
-        },
-        {
-          "property_id": "fp_0930b4ff523feb89",
-          "name": "ルイシャトレ浮間公園",
-          "address": "東京都北区浮間２",
-          "price_man": 4680,
-          "area_sqm": 64.04,
-          "layout": "3LDK",
-          "built_year": "1998年8月",
-          "station": "ＪＲ埼京線「浮間舟渡」徒歩8分",
-          "walk_minutes": 8,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_kita/nc_22301383/"
         },
         {
           "property_id": "fp_adc31a57141aa22b",
@@ -165972,7 +165972,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 411,
-      "fetched_at": "2026-12-29T13:38:20",
+      "fetched_at": "2026-12-30T11:47:13",
       "listings": [
         {
           "property_id": "fp_d158874e1f8323fe",
@@ -170837,6 +170837,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_arakawa/nc_22465495/"
         },
         {
+          "property_id": "fp_76adbe9a118cef4b",
+          "name": "東京フロンティアシティ アーバンフォート イーストブ",
+          "address": "東京都荒川区南千住８-6-3",
+          "price_man": 7980,
+          "area_sqm": 71.8,
+          "layout": "3LDK",
+          "built_year": "2007年1月",
+          "station": "JR常磐線「南千住」徒歩17分",
+          "walk_minutes": 17,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_arakawa/nc_22257845/"
+        },
+        {
           "property_id": "fp_de4d43af0d73f95d",
           "name": "東京フロンティアシティ アーバンフォートイーストブロ",
           "address": "東京都荒川区南千住８",
@@ -171162,19 +171175,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_arakawa/nc_21987603/"
         },
         {
-          "property_id": "fp_b1d490551ee3d76f",
-          "name": "田端スカイハイツ",
-          "address": "東京都荒川区西尾久４",
-          "price_man": 2980,
-          "area_sqm": 50.26,
-          "layout": "2DK",
-          "built_year": "1980年11月",
-          "station": "ＪＲ山手線「田端」徒歩14分",
-          "walk_minutes": 14,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_arakawa/nc_22301382/"
-        },
-        {
           "property_id": "fp_271fc127e779cbe8",
           "name": "藤和シティコープ西尾久",
           "address": "東京都荒川区西尾久３",
@@ -171324,8 +171324,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13119&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 740,
-      "fetched_at": "2026-12-29T13:40:44",
+      "listing_count": 737,
+      "fetched_at": "2026-12-30T11:49:32",
       "listings": [
         {
           "property_id": "fp_a9ede88accc4cbce",
@@ -173008,7 +173008,7 @@
           "property_id": "fp_8736c4b96a4a6e43",
           "name": "グランシーナ城北公園",
           "address": "東京都板橋区坂下２",
-          "price_man": 6480,
+          "price_man": 6280,
           "area_sqm": 71.27,
           "layout": "3LDK",
           "built_year": "2006年2月",
@@ -173718,19 +173718,6 @@
           "walk_minutes": 3,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22455600/"
-        },
-        {
-          "property_id": "fp_499d9fedd0678ac9",
-          "name": "コーラルハイツ成増ウィング",
-          "address": "東京都板橋区成増３",
-          "price_man": 4499,
-          "area_sqm": 52.25,
-          "layout": "1LDK+S（納戸）",
-          "built_year": "1984年5月",
-          "station": "東武東上線「成増」徒歩3分",
-          "walk_minutes": 3,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22418857/"
         },
         {
           "property_id": "fp_3f2a49eac86ee0d7",
@@ -174871,10 +174858,10 @@
           "area_sqm": 79.63,
           "layout": "3LDK",
           "built_year": "2001年8月",
-          "station": "東武東上線「成増」徒歩6分",
-          "walk_minutes": 6,
+          "station": "東武東上線「成増」徒歩8分",
+          "walk_minutes": 8,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21569387/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21694607/"
         },
         {
           "property_id": "fp_55bd0cfe12f748fd",
@@ -176115,7 +176102,7 @@
           "property_id": "fp_bc951217275af632",
           "name": "ファインレジデンス成増ザ・テラス",
           "address": "東京都板橋区赤塚３-14-10",
-          "price_man": 5680,
+          "price_man": 5480,
           "area_sqm": 62.94,
           "layout": "2LDK",
           "built_year": "2015年4月",
@@ -176645,6 +176632,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22385404/"
         },
         {
+          "property_id": "fp_838f209660a83fe8",
+          "name": "マイキャッスル本蓮沼",
+          "address": "東京都板橋区蓮沼町",
+          "price_man": 4980,
+          "area_sqm": 64.0,
+          "layout": "3LDK",
+          "built_year": "1999年4月",
+          "station": "都営三田線「本蓮沼」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22485447/"
+        },
+        {
           "property_id": "fp_98668ebf5002dd90",
           "name": "マイキャッスル東武練馬",
           "address": "東京都板橋区徳丸３",
@@ -176760,19 +176760,6 @@
           "walk_minutes": 10,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22117257/"
-        },
-        {
-          "property_id": "fp_6dc30cb59d8e76c4",
-          "name": "メイツ志村",
-          "address": "東京都板橋区志村２",
-          "price_man": 4190,
-          "area_sqm": 61.28,
-          "layout": "3LDK",
-          "built_year": "1978年2月",
-          "station": "都営三田線「志村三丁目」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22117219/"
         },
         {
           "property_id": "fp_f71c2d8592227732",
@@ -178108,10 +178095,10 @@
           "area_sqm": 42.29,
           "layout": "1LDK",
           "built_year": "1983年6月",
-          "station": "東京メトロ有楽町線「地下鉄赤塚」徒歩11分",
+          "station": "東京メトロ副都心線「地下鉄赤塚」徒歩11分",
           "walk_minutes": 11,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21603820/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22416201/"
         },
         {
           "property_id": "fp_3abecf9c1c3f8230",
@@ -178472,10 +178459,10 @@
           "area_sqm": 67.09,
           "layout": "2LDK+S（納戸）",
           "built_year": "1976年5月",
-          "station": "東武東上線「東武練馬」徒歩14分",
-          "walk_minutes": 14,
+          "station": "東武東上線「東武練馬」徒歩16分",
+          "walk_minutes": 16,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21411417/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21539173/"
         },
         {
           "property_id": "fp_93242ab5a0478726",
@@ -179739,19 +179726,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22474920/"
         },
         {
-          "property_id": "fp_3a41e4833d38b621",
-          "name": "成増ハウス",
-          "address": "東京都板橋区成増１",
-          "price_man": 4480,
-          "area_sqm": 71.91,
-          "layout": "3LDK",
-          "built_year": "1983年10月",
-          "station": "東武東上線「成増」徒歩9分",
-          "walk_minutes": 9,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_22071570/"
-        },
-        {
           "property_id": "fp_655bc28eafaba376",
           "name": "成増第一シャトレ",
           "address": "東京都板橋区成増２",
@@ -180088,19 +180062,6 @@
           "walk_minutes": 7,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21813218/"
-        },
-        {
-          "property_id": "fp_cef3486c12a6573b",
-          "name": "東武練馬ローヤルコーポ",
-          "address": "東京都板橋区西台４",
-          "price_man": 2680,
-          "area_sqm": 61.2,
-          "layout": "3LDK",
-          "built_year": "1980年8月",
-          "station": "東武東上線「東武練馬」徒歩7分",
-          "walk_minutes": 7,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_itabashi/nc_21935997/"
         },
         {
           "property_id": "fp_886be67ac7294484",
@@ -180955,7 +180916,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 663,
-      "fetched_at": "2026-12-29T13:42:53",
+      "fetched_at": "2026-12-30T11:51:34",
       "listings": [
         {
           "property_id": "fp_43e6f0296a4a6604",
@@ -182806,7 +182767,7 @@
         {
           "property_id": "fp_975a8bcda3213df7",
           "name": "グランベル練馬北町Ⅲ",
-          "address": "東京都練馬区北町３",
+          "address": "東京都練馬区北町３-３-１８",
           "price_man": 6290,
           "area_sqm": 65.91,
           "layout": "3LDK",
@@ -182814,7 +182775,7 @@
           "station": "東武東上線「東武練馬」徒歩9分",
           "walk_minutes": 9,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21711699/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21733105/"
         },
         {
           "property_id": "fp_e2853df7fcb188ee",
@@ -182867,6 +182828,19 @@
           "walk_minutes": 11,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21316727/"
+        },
+        {
+          "property_id": "fp_76923a045ea982bc",
+          "name": "グレアーブル石神井公園",
+          "address": "東京都練馬区石神井町３-30-11",
+          "price_man": 4980,
+          "area_sqm": 60.69,
+          "layout": "3DK",
+          "built_year": "1993年9月",
+          "station": "西武池袋線「石神井公園」徒歩5分",
+          "walk_minutes": 5,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_22532155/"
         },
         {
           "property_id": "fp_ef550e7c34a7c098",
@@ -186392,6 +186366,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21330278/"
         },
         {
+          "property_id": "fp_c35550c80a760461",
+          "name": "ライオンズマンション桜台",
+          "address": "東京都練馬区豊玉上２",
+          "price_man": 2880,
+          "area_sqm": 51.17,
+          "layout": "3DK",
+          "built_year": "1982年1月",
+          "station": "西武池袋線「桜台」徒歩3分",
+          "walk_minutes": 3,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_22531592/"
+        },
+        {
           "property_id": "fp_03ecf3b500506703",
           "name": "ライオンズマンション桜台第二",
           "address": "東京都練馬区桜台１",
@@ -187211,19 +187198,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21998814/"
         },
         {
-          "property_id": "fp_b813223b9ea2fd4e",
-          "name": "ヴィラ江古田",
-          "address": "東京都練馬区豊玉上１",
-          "price_man": 1350,
-          "area_sqm": 31.4,
-          "layout": "ワンルーム",
-          "built_year": "1972年2月",
-          "station": "西武池袋線「江古田」徒歩4分",
-          "walk_minutes": 4,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_22214625/"
-        },
-        {
           "property_id": "fp_db361e5b8313fed6",
           "name": "ヴィルヌーブ氷川台",
           "address": "東京都練馬区羽沢２",
@@ -187322,10 +187296,10 @@
           "area_sqm": 83.75,
           "layout": "3LDK",
           "built_year": "2016年8月",
-          "station": "東武東上線「東武練馬」徒歩5分",
-          "walk_minutes": 5,
+          "station": "東武東上線「東武練馬」徒歩4分",
+          "walk_minutes": 4,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_20530365/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_20957615/"
         },
         {
           "property_id": "fp_560e9dd586ba2551",
@@ -187887,30 +187861,17 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_22219391/"
         },
         {
-          "property_id": "fp_e23ed8b84da667b0",
-          "name": "双葉クラウンハイツ",
-          "address": "東京都練馬区北町５",
-          "price_man": 1999,
-          "area_sqm": 40.39,
-          "layout": "1LDK",
-          "built_year": "1974年4月",
-          "station": "東武東上線「東武練馬」徒歩11分",
-          "walk_minutes": 11,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_22410162/"
-        },
-        {
           "property_id": "fp_e2fc8414cd8ead72",
           "name": "双葉クラウンハイツ",
           "address": "東京都練馬区北町５",
-          "price_man": 1980,
+          "price_man": 1999,
           "area_sqm": 41.41,
           "layout": "1LDK",
-          "built_year": "1974年3月",
-          "station": "東武東上線「東武練馬」徒歩11分",
-          "walk_minutes": 11,
+          "built_year": "1974年4月",
+          "station": "東武東上線「東武練馬」徒歩12分",
+          "walk_minutes": 12,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21861754/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21580869/"
         },
         {
           "property_id": "fp_cb7827acb438b240",
@@ -188219,10 +188180,10 @@
           "area_sqm": 63.15,
           "layout": "3LDK",
           "built_year": "1982年8月",
-          "station": "東京メトロ有楽町線「地下鉄成増」徒歩6分",
+          "station": "東京メトロ副都心線「地下鉄成増」徒歩6分",
           "walk_minutes": 6,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21411416/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nerima/nc_21628258/"
         },
         {
           "property_id": "fp_29192fbdb6ef7166",
@@ -189583,8 +189544,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13121&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 768,
-      "fetched_at": "2026-12-29T13:45:24",
+      "listing_count": 770,
+      "fetched_at": "2026-12-30T11:53:57",
       "listings": [
         {
           "property_id": "fp_bf14ea2ed8ec0981",
@@ -189785,14 +189746,14 @@
           "property_id": "fp_0f6f5f8d218ce9ee",
           "name": "【値下げ】クレアホームズ扇大橋ステーションフロント",
           "address": "東京都足立区扇２",
-          "price_man": 6280,
+          "price_man": 5980,
           "area_sqm": 89.88,
           "layout": "4LDK",
           "built_year": "2014年3月",
           "station": "日暮里・舎人ライナー「扇大橋」徒歩2分",
           "walk_minutes": 2,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_adachi/nc_79149905/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_adachi/nc_22531117/"
         },
         {
           "property_id": "fp_cb09b9ce19e3b177",
@@ -193121,6 +193082,19 @@
           "walk_minutes": 13,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_adachi/nc_22015860/"
+        },
+        {
+          "property_id": "fp_5d497b49d1dfd722",
+          "name": "サンクレイドル西新井",
+          "address": "東京都足立区谷在家３",
+          "price_man": 3980,
+          "area_sqm": 67.34,
+          "layout": "3LDK",
+          "built_year": "2003年5月",
+          "station": "日暮里・舎人ライナー「谷在家」徒歩2分",
+          "walk_minutes": 2,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_adachi/nc_22531184/"
         },
         {
           "property_id": "fp_6ba01f8d223cf4b5",
@@ -197221,7 +197195,7 @@
           "property_id": "fp_b55d0d1391cb9ecc",
           "name": "レクセルマンション竹ノ塚第二",
           "address": "東京都足立区保木間５",
-          "price_man": 2680,
+          "price_man": 2499,
           "area_sqm": 56.91,
           "layout": "2LDK",
           "built_year": "1997年9月",
@@ -199051,6 +199025,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_adachi/nc_21268868/"
         },
         {
+          "property_id": "fp_feeea2f3de5e02ac",
+          "name": "竹の塚マンション",
+          "address": "東京都足立区保木間１",
+          "price_man": 1980,
+          "area_sqm": 64.99,
+          "layout": "2LDK+S（納戸）",
+          "built_year": "1974年2月",
+          "station": "東武伊勢崎線「竹ノ塚」徒歩18分",
+          "walk_minutes": 18,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_adachi/nc_22492139/"
+        },
+        {
           "property_id": "fp_67def0be6442663f",
           "name": "竹の塚松久ハイツ",
           "address": "東京都足立区竹の塚３",
@@ -199577,8 +199564,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13122&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 450,
-      "fetched_at": "2026-12-29T13:46:51",
+      "listing_count": 449,
+      "fetched_at": "2026-12-30T11:55:19",
       "listings": [
         {
           "property_id": "fp_41b4a6a0c16a3f03",
@@ -201677,14 +201664,14 @@
           "property_id": "fp_91f700cd76314655",
           "name": "シティテラス金町",
           "address": "東京都葛飾区新宿６",
-          "price_man": 7390,
+          "price_man": 7380,
           "area_sqm": 70.35,
           "layout": "3LDK",
-          "built_year": "2021年3月",
+          "built_year": "2021年8月",
           "station": "ＪＲ常磐線「金町」徒歩10分",
           "walk_minutes": 10,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_21890193/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_22531563/"
         },
         {
           "property_id": "fp_f54465b9a9694538",
@@ -202932,7 +202919,7 @@
           "station": "ＪＲ総武線「新小岩」徒歩4分",
           "walk_minutes": 4,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_22054048/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_21731285/"
         },
         {
           "property_id": "fp_8ecdcd2ecdece25b",
@@ -204937,19 +204924,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_22267982/"
         },
         {
-          "property_id": "fp_b312adf152079064",
-          "name": "柴又ハイツ",
-          "address": "東京都葛飾区柴又３",
-          "price_man": 2850,
-          "area_sqm": 71.5,
-          "layout": "2LDK+S（納戸）",
-          "built_year": "1982年9月",
-          "station": "京成金町線「柴又」徒歩5分",
-          "walk_minutes": 5,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_21215093/"
-        },
-        {
           "property_id": "fp_7eaa3a073e7a8f1b",
           "name": "物件21505242",
           "address": "東京都葛飾区南水元３",
@@ -205394,7 +205368,7 @@
         {
           "property_id": "fp_5acfc5df67a8bdc5",
           "name": "ＧＳハイム第二金町",
-          "address": "東京都葛飾区東金町６",
+          "address": "東京都葛飾区東金町６-21-6",
           "price_man": 3290,
           "area_sqm": 55.62,
           "layout": "2LDK+S（納戸）",
@@ -205402,7 +205376,7 @@
           "station": "ＪＲ常磐線「金町」徒歩9分",
           "walk_minutes": 9,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_21991959/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_katsushika/nc_22202710/"
         },
         {
           "property_id": "fp_d0c02586d8eab71c",
@@ -205437,8 +205411,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13123&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 596,
-      "fetched_at": "2026-12-29T13:48:59",
+      "listing_count": 597,
+      "fetched_at": "2026-12-30T11:57:21",
       "listings": [
         {
           "property_id": "fp_4a0e94457eb63782",
@@ -205452,19 +205426,6 @@
           "walk_minutes": 9,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22438247/"
-        },
-        {
-          "property_id": "fp_a1c3810a9bc1a00d",
-          "name": "Brillia大島小松川公園",
-          "address": "東京都江戸川区小松川２",
-          "price_man": 7880,
-          "area_sqm": 76.15,
-          "layout": "3LDK+S（納戸）",
-          "built_year": "2008年8月",
-          "station": "都営新宿線「東大島」徒歩9分",
-          "walk_minutes": 9,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22323470/"
         },
         {
           "property_id": "fp_afcecbe320396449",
@@ -209380,6 +209341,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_21134703/"
         },
         {
+          "property_id": "fp_b6ae480514d79d94",
+          "name": "ファインスクエア平井",
+          "address": "東京都江戸川区平井２",
+          "price_man": 7980,
+          "area_sqm": 72.42,
+          "layout": "3LDK",
+          "built_year": "2022年8月",
+          "station": "ＪＲ総武線「平井」徒歩7分",
+          "walk_minutes": 7,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22532140/"
+        },
+        {
           "property_id": "fp_d08f1fcb2c188349",
           "name": "ファーストシーン小岩ラグゼ",
           "address": "東京都江戸川区南小岩７",
@@ -209461,7 +209435,7 @@
           "property_id": "fp_2b5beb6fe99a723f",
           "name": "ブライトコート平井",
           "address": "東京都江戸川区平井４",
-          "price_man": 7680,
+          "price_man": 6800,
           "area_sqm": 90.93,
           "layout": "3LDK",
           "built_year": "1998年2月",
@@ -209482,6 +209456,19 @@
           "walk_minutes": 8,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22185199/"
+        },
+        {
+          "property_id": "fp_6c1dde514e15027f",
+          "name": "ブリリア大島小松川公園（Brillia大島小松川公園",
+          "address": "東京都江戸川区小松川２",
+          "price_man": 7580,
+          "area_sqm": 76.15,
+          "layout": "3LDK+S（納戸）",
+          "built_year": "2008年8月",
+          "station": "都営新宿線「東大島」徒歩9分",
+          "walk_minutes": 9,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22323470/"
         },
         {
           "property_id": "fp_f5b03fe7f7aba90e",
@@ -209594,11 +209581,11 @@
           "price_man": 9980,
           "area_sqm": 71.78,
           "layout": "3LDK",
-          "built_year": "2026年1月",
-          "station": "ＪＲ総武線「小岩」徒歩3分",
+          "built_year": "2025年11月",
+          "station": "ＪＲ総武線「新小岩」徒歩3分",
           "walk_minutes": 3,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22231557/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_edogawa/nc_22218844/"
         },
         {
           "property_id": "fp_1b6680e6f1dcde53",
@@ -209643,7 +209630,7 @@
           "property_id": "fp_592d7ec7332827e0",
           "name": "プラウドタワー小岩フロント",
           "address": "東京都江戸川区南小岩６-31-25",
-          "price_man": 7980,
+          "price_man": 7480,
           "area_sqm": 60.33,
           "layout": "2LDK",
           "built_year": "2026年1月",
@@ -213196,7 +213183,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 502,
-      "fetched_at": "2026-12-29T13:50:37",
+      "fetched_at": "2026-12-30T11:58:54",
       "listings": [
         {
           "property_id": "fp_a9d2d61e8875658d",
@@ -214094,6 +214081,19 @@
           "walk_minutes": 7,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_21318155/"
+        },
+        {
+          "property_id": "fp_d01ef9fe84f10696",
+          "name": "カサヴェール八王子",
+          "address": "東京都八王子市叶谷町",
+          "price_man": 1280,
+          "area_sqm": 66.25,
+          "layout": "3LDK",
+          "built_year": "1996年8月",
+          "station": "ＪＲ中央線「西八王子」徒歩28分",
+          "walk_minutes": 28,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_22532312/"
         },
         {
           "property_id": "fp_0b3e396a32ed24b5",
@@ -215500,6 +215500,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_22138435/"
         },
         {
+          "property_id": "fp_b182bdc1ae04cb0f",
+          "name": "タウンズ八王子センタークレスト",
+          "address": "東京都八王子市狭間町",
+          "price_man": 3580,
+          "area_sqm": 85.8,
+          "layout": "4LDK",
+          "built_year": "1998年11月",
+          "station": "京王高尾線「狭間」徒歩7分",
+          "walk_minutes": 7,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_22017565/"
+        },
+        {
           "property_id": "fp_12129ba4902d70c1",
           "name": "ダイアパレス京王堀之内壱番館",
           "address": "東京都八王子市越野",
@@ -216319,19 +216332,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_22068817/"
         },
         {
-          "property_id": "fp_ecb858f7e732ea25",
-          "name": "プレミスト高尾サクラシティ",
-          "address": "東京都八王子市東浅川町",
-          "price_man": 6290,
-          "area_sqm": 80.91,
-          "layout": "4LDK",
-          "built_year": "2016年11月",
-          "station": "ＪＲ中央線「高尾」徒歩13分",
-          "walk_minutes": 13,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_22091286/"
-        },
-        {
           "property_id": "fp_8504c737c50258ce",
           "name": "ベルコリーヌ南大沢",
           "address": "東京都八王子市南大沢５-17",
@@ -216785,19 +216785,6 @@
           "walk_minutes": 6,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_22421371/"
-        },
-        {
-          "property_id": "fp_1f4add3f1914cee9",
-          "name": "メゾン元横山（メゾン・ド・ノア元横山）",
-          "address": "東京都八王子市元横山町２",
-          "price_man": 550,
-          "area_sqm": 16.38,
-          "layout": "ワンルーム",
-          "built_year": "1984年9月",
-          "station": "ＪＲ横浜線「八王子」徒歩12分",
-          "walk_minutes": 12,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_hachioji/nc_21798548/"
         },
         {
           "property_id": "fp_acedc30a1d29fdbd",
@@ -219732,7 +219719,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 187,
-      "fetched_at": "2026-12-29T13:51:15",
+      "fetched_at": "2026-12-30T11:59:31",
       "listings": [
         {
           "property_id": "fp_7673a886fef580c3",
@@ -222172,8 +222159,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13203&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 198,
-      "fetched_at": "2026-12-29T13:51:52",
+      "listing_count": 197,
+      "fetched_at": "2026-12-30T12:00:08",
       "listings": [
         {
           "property_id": "fp_0adefa9500b1eee5",
@@ -222203,7 +222190,7 @@
         },
         {
           "property_id": "fp_99eae0ed979806fd",
-          "name": "Tradica",
+          "name": "Tradica（トラディカ）",
           "address": "東京都武蔵野市吉祥寺東町１",
           "price_man": 9650,
           "area_sqm": 83.46,
@@ -222212,7 +222199,7 @@
           "station": "ＪＲ中央線「吉祥寺」徒歩9分",
           "walk_minutes": 9,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_musashino/nc_22390104/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_musashino/nc_22391484/"
         },
         {
           "property_id": "fp_9977c2c732611b84",
@@ -224503,19 +224490,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_musashino/nc_22334838/"
         },
         {
-          "property_id": "fp_bfcf1e6cbb5d3418",
-          "name": "武蔵野市中町２丁目 マンション",
-          "address": "東京都武蔵野市中町２",
-          "price_man": 3590,
-          "area_sqm": 47.27,
-          "layout": "2LDK",
-          "built_year": "1965年2月",
-          "station": "ＪＲ総武線「三鷹」徒歩6分",
-          "walk_minutes": 6,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_musashino/nc_22517315/"
-        },
-        {
           "property_id": "fp_0f3329da88292fba",
           "name": "武蔵野桜橋マンション",
           "address": "東京都武蔵野市関前５",
@@ -224756,8 +224730,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13204&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 194,
-      "fetched_at": "2026-12-29T13:52:29",
+      "listing_count": 195,
+      "fetched_at": "2026-12-30T12:00:42",
       "listings": [
         {
           "property_id": "fp_ceef35116ff4ea67",
@@ -224927,6 +224901,19 @@
           "walk_minutes": 1,
           "floor": "7階",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_mitaka/nc_22494993/"
+        },
+        {
+          "property_id": "fp_1c14b27e77a8500b",
+          "name": "オーベルグランディオ吉祥寺II",
+          "address": "東京都三鷹市牟礼６",
+          "price_man": 8680,
+          "area_sqm": 80.56,
+          "layout": "3LDK",
+          "built_year": "2016年1月",
+          "station": "京王井の頭線「井の頭公園」徒歩23分",
+          "walk_minutes": 23,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_mitaka/nc_22532491/"
         },
         {
           "property_id": "fp_881748b68e0df2c2",
@@ -227288,8 +227275,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13205&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 91,
-      "fetched_at": "2026-12-29T13:52:44",
+      "listing_count": 90,
+      "fetched_at": "2026-12-30T12:00:56",
       "listings": [
         {
           "property_id": "fp_bdd46fa198de86d7",
@@ -228449,19 +228436,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_ome/nc_22324772/"
         },
         {
-          "property_id": "fp_61414fa29229c729",
-          "name": "青梅サニーハイツ",
-          "address": "東京都青梅市大柳町",
-          "price_man": 1580,
-          "area_sqm": 69.42,
-          "layout": "2LDK+S（納戸）",
-          "built_year": "1982年8月",
-          "station": "ＪＲ青梅線「青梅」徒歩14分",
-          "walk_minutes": 14,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_ome/nc_22454785/"
-        },
-        {
           "property_id": "fp_a190ff58f40c7ec9",
           "name": "青梅サニーハイツ",
           "address": "東京都青梅市大柳町1516-2",
@@ -228482,7 +228456,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 260,
-      "fetched_at": "2026-12-29T13:53:34",
+      "fetched_at": "2026-12-30T12:01:45",
       "listings": [
         {
           "property_id": "fp_cee35017a97bb576",
@@ -231108,7 +231082,7 @@
           "station": "ＪＲ南武線「西府」徒歩1分",
           "walk_minutes": 1,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_fuchu/nc_21363969/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_fuchu/nc_22516035/"
         },
         {
           "property_id": "fp_ec2eebf8f1138055",
@@ -231872,7 +231846,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 83,
-      "fetched_at": "2026-12-29T13:53:55",
+      "fetched_at": "2026-12-30T12:02:05",
       "listings": [
         {
           "property_id": "fp_a0ecfa843ca260b5",
@@ -232960,8 +232934,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13208&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 204,
-      "fetched_at": "2026-12-29T13:54:33",
+      "listing_count": 205,
+      "fetched_at": "2026-12-30T12:02:42",
       "listings": [
         {
           "property_id": "fp_1f52c2c69f43630f",
@@ -233911,6 +233885,19 @@
           "walk_minutes": 4,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_chofu/nc_78716637/"
+        },
+        {
+          "property_id": "fp_d6980b7c724b31f1",
+          "name": "シャフルール仙川",
+          "address": "東京都調布市仙川町２",
+          "price_man": 8600,
+          "area_sqm": 77.72,
+          "layout": "3LDK",
+          "built_year": "2017年6月",
+          "station": "京王線「つつじヶ丘」徒歩8分",
+          "walk_minutes": 8,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_chofu/nc_22522270/"
         },
         {
           "property_id": "fp_d4124ad28cff68d1",
@@ -235622,8 +235609,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13209&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 236,
-      "fetched_at": "2026-12-29T13:55:13",
+      "listing_count": 235,
+      "fetched_at": "2026-12-30T12:03:21",
       "listings": [
         {
           "property_id": "fp_15c2df056d2d1a34",
@@ -238161,19 +238148,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_machida/nc_21751337/"
         },
         {
-          "property_id": "fp_1b86cf1c9c20b4db",
-          "name": "物件22119942",
-          "address": "東京都町田市原町田３",
-          "price_man": 9800,
-          "area_sqm": 75.02,
-          "layout": "3LDK",
-          "built_year": "2020年1月",
-          "station": "ＪＲ横浜線「町田」徒歩2分",
-          "walk_minutes": 2,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_machida/nc_22119942/"
-        },
-        {
           "property_id": "fp_75e08261cc9d68e4",
           "name": "物件22282276",
           "address": "東京都町田市小川５",
@@ -238701,7 +238675,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 99,
-      "fetched_at": "2026-12-29T13:55:34",
+      "fetched_at": "2026-12-30T12:03:41",
       "listings": [
         {
           "property_id": "fp_f9f18170986199cb",
@@ -239997,8 +239971,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13211&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 95,
-      "fetched_at": "2026-12-29T13:55:56",
+      "listing_count": 96,
+      "fetched_at": "2026-12-30T12:04:01",
       "listings": [
         {
           "property_id": "fp_9daf385044d29f27",
@@ -241041,6 +241015,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_kodaira/nc_21848733/"
         },
         {
+          "property_id": "fp_17490b5eda0b9be4",
+          "name": "ルフォン小平美園町",
+          "address": "東京都小平市美園町２",
+          "price_man": 4988,
+          "area_sqm": 66.8,
+          "layout": "2LDK+S（納戸）",
+          "built_year": "2016年2月",
+          "station": "西武新宿線「小平」徒歩3分",
+          "walk_minutes": 3,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_kodaira/nc_22532394/"
+        },
+        {
           "property_id": "fp_18f77dc2dca77462",
           "name": "レクセルマンション一橋学園",
           "address": "東京都小平市学園西町２",
@@ -241109,7 +241096,7 @@
           "property_id": "fp_7e00253bb09569cb",
           "name": "ローヤルシティ小平",
           "address": "東京都小平市小川西町４",
-          "price_man": 2580,
+          "price_man": 2400,
           "area_sqm": 64.74,
           "layout": "2LDK",
           "built_year": "2004年11月",
@@ -241242,8 +241229,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13212&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 98,
-      "fetched_at": "2026-12-29T13:56:14",
+      "listing_count": 97,
+      "fetched_at": "2026-12-30T12:04:18",
       "listings": [
         {
           "property_id": "fp_6992d3e88190143d",
@@ -242299,19 +242286,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_hino/nc_20299560/"
         },
         {
-          "property_id": "fp_be082d75ad1261d7",
-          "name": "旭が丘パールハイツ 中古マンション 全１棟",
-          "address": "東京都日野市旭が丘３",
-          "price_man": 1298,
-          "area_sqm": 44.77,
-          "layout": "2LDK",
-          "built_year": "1985年8月",
-          "station": "ＪＲ中央線「豊田」徒歩15分",
-          "walk_minutes": 15,
-          "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_hino/nc_22261737/"
-        },
-        {
           "property_id": "fp_5361f8e0bbf7888f",
           "name": "物件21911909",
           "address": "東京都日野市日野本町３",
@@ -242527,7 +242501,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 107,
-      "fetched_at": "2026-12-29T13:56:36",
+      "fetched_at": "2026-12-30T12:04:40",
       "listings": [
         {
           "property_id": "fp_a022bccd2742c17d",
@@ -243928,7 +243902,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 107,
-      "fetched_at": "2026-12-29T13:56:58",
+      "fetched_at": "2026-12-30T12:05:02",
       "listings": [
         {
           "property_id": "fp_3fa2ba7c5c4b6784",
@@ -245329,7 +245303,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 76,
-      "fetched_at": "2026-12-29T13:57:13",
+      "fetched_at": "2026-12-30T12:05:16",
       "listings": [
         {
           "property_id": "fp_7b4e97b55e104827",
@@ -246327,7 +246301,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 49,
-      "fetched_at": "2026-12-29T13:57:23",
+      "fetched_at": "2026-12-30T12:05:27",
       "listings": [
         {
           "property_id": "fp_d5efc8c67e70560c",
@@ -246974,7 +246948,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 64,
-      "fetched_at": "2026-12-29T13:57:35",
+      "fetched_at": "2026-12-30T12:05:38",
       "listings": [
         {
           "property_id": "fp_9e4b180f68e27a80",
@@ -247816,7 +247790,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 48,
-      "fetched_at": "2026-12-29T13:57:46",
+      "fetched_at": "2026-12-30T12:05:49",
       "listings": [
         {
           "property_id": "fp_23bbe6bc95af314d",
@@ -248450,7 +248424,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 37,
-      "fetched_at": "2026-12-29T13:57:53",
+      "fetched_at": "2026-12-30T12:05:56",
       "listings": [
         {
           "property_id": "fp_d4ec08d9cbdab4b3",
@@ -248941,7 +248915,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 46,
-      "fetched_at": "2026-12-29T13:58:04",
+      "fetched_at": "2026-12-30T12:06:07",
       "listings": [
         {
           "property_id": "fp_52b0760d027830df",
@@ -249549,7 +249523,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 3,
-      "fetched_at": "2026-12-29T13:58:09",
+      "fetched_at": "2026-12-30T12:06:11",
       "listings": [
         {
           "property_id": "fp_97fff9ee2b5fad97",
@@ -249598,7 +249572,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 234,
-      "fetched_at": "2026-12-29T13:58:46",
+      "fetched_at": "2026-12-30T12:06:48",
       "listings": [
         {
           "property_id": "fp_7047cd3782b55918",
@@ -252649,8 +252623,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13225&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 118,
-      "fetched_at": "2026-12-29T13:59:07",
+      "listing_count": 116,
+      "fetched_at": "2026-12-30T12:07:08",
       "listings": [
         {
           "property_id": "fp_78c15c79ccc0eaa2",
@@ -253059,7 +253033,7 @@
           "property_id": "fp_45611bd901169b5f",
           "name": "ダイヤモンドライフ若葉台",
           "address": "東京都稲城市若葉台４",
-          "price_man": 6080,
+          "price_man": 5780,
           "area_sqm": 74.79,
           "layout": "2LDK",
           "built_year": "2020年2月",
@@ -253654,19 +253628,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_inagi/nc_21711812/"
         },
         {
-          "property_id": "fp_51684202f4c55522",
-          "name": "南多摩駅徒歩8分！6階南向き×開放的な眺望が魅力の3",
-          "address": "東京都稲城市大丸",
-          "price_man": 3980,
-          "area_sqm": 63.49,
-          "layout": "3LDK",
-          "built_year": "2010年3月",
-          "station": "ＪＲ南武線「南多摩」徒歩8分",
-          "walk_minutes": 8,
-          "floor": "6階",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_inagi/nc_21975019/"
-        },
-        {
           "property_id": "fp_f85eaa7c16e368f4",
           "name": "多摩ニュータウン長峰・杜の四番街 1号棟",
           "address": "東京都稲城市長峰３",
@@ -254018,19 +253979,6 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_inagi/nc_20475106/"
         },
         {
-          "property_id": "fp_6d574346bdb29530",
-          "name": "稲城駅徒歩2分！10階南東向×リノベ済み3LDK【デ",
-          "address": "東京都稲城市東長沼",
-          "price_man": 5299,
-          "area_sqm": 67.27,
-          "layout": "3LDK",
-          "built_year": "2000年2月",
-          "station": "京王相模原線「稲城」徒歩2分",
-          "walk_minutes": 2,
-          "floor": "10階",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_inagi/nc_22162391/"
-        },
-        {
           "property_id": "fp_6353bf2e05da8125",
           "name": "若葉台パークヒルズ",
           "address": "東京都稲城市若葉台４-35",
@@ -254193,8 +254141,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13227&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 30,
-      "fetched_at": "2026-12-29T13:59:15",
+      "listing_count": 31,
+      "fetched_at": "2026-12-30T12:07:15",
       "listings": [
         {
           "property_id": "fp_935a77e5b1be463a",
@@ -254418,6 +254366,19 @@
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_hamura/nc_22221012/"
         },
         {
+          "property_id": "fp_a804ad9be4222d50",
+          "name": "フローラルガーデン羽村",
+          "address": "東京都羽村市神明台１",
+          "price_man": 1380,
+          "area_sqm": 57.74,
+          "layout": "2LDK+S（納戸）",
+          "built_year": "1991年6月",
+          "station": "ＪＲ青梅線「羽村」徒歩11分",
+          "walk_minutes": 11,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_hamura/nc_22531176/"
+        },
+        {
           "property_id": "fp_f6264c9d28c94daf",
           "name": "フローラルガーデン羽村",
           "address": "東京都羽村市神明台１",
@@ -254594,7 +254555,7 @@
       "max_pages": 50,
       "enabled": true,
       "listing_count": 3,
-      "fetched_at": "2026-12-29T13:59:19",
+      "fetched_at": "2026-12-30T12:07:19",
       "listings": [
         {
           "property_id": "fp_50f3e7b7040cbb2b",
@@ -254642,8 +254603,8 @@
       "search_url": "https://suumo.jp/jj/bukken/ichiran/JJ010FJ001/?ar=030&bs=011&ta=13&jspIdFlg=patternShikugun&sc=13229&kb=1&kt=9999999&mb=0&mt=9999999&ekTjCd=&ekTjNm=&tj=0&cnb=0&cn=9999999&srch_navi=1",
       "max_pages": 50,
       "enabled": true,
-      "listing_count": 171,
-      "fetched_at": "2026-12-29T13:59:56",
+      "listing_count": 172,
+      "fetched_at": "2026-12-30T12:07:55",
       "listings": [
         {
           "property_id": "fp_7ecbb0bc8ffd7380",
@@ -255164,6 +255125,19 @@
           "walk_minutes": 12,
           "floor": "",
           "url": "https://suumo.jp/ms/chuko/tokyo/sc_nishitokyo/nc_21945546/"
+        },
+        {
+          "property_id": "fp_ca66bb130f0b9222",
+          "name": "コート田無グリーンテラス",
+          "address": "東京都西東京市芝久保町５",
+          "price_man": 2890,
+          "area_sqm": 70.75,
+          "layout": "2LDK+S（納戸）",
+          "built_year": "1999年6月",
+          "station": "西武新宿線「田無」徒歩18分",
+          "walk_minutes": 18,
+          "floor": "",
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nishitokyo/nc_22317037/"
         },
         {
           "property_id": "fp_26992836e937f727",
@@ -256533,15 +256507,15 @@
         {
           "property_id": "fp_3ca43a27fa472a33",
           "name": "武蔵野スカイハイツ",
-          "address": "東京都西東京市芝久保町４-4-4",
+          "address": "東京都西東京市芝久保町４",
           "price_man": 3799,
           "area_sqm": 80.23,
           "layout": "3LDK",
           "built_year": "1974年8月",
-          "station": "西武新宿線「田無」徒歩17分",
-          "walk_minutes": 17,
+          "station": "西武新宿線「田無」徒歩19分",
+          "walk_minutes": 19,
           "floor": "",
-          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nishitokyo/nc_22335414/"
+          "url": "https://suumo.jp/ms/chuko/tokyo/sc_nishitokyo/nc_22372883/"
         },
         {
           "property_id": "fp_45e6affd83a6b7fd",
